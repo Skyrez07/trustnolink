@@ -29,6 +29,17 @@ input{width:100%;outline:none}input:focus{border-color:var(--amber)}
 #close{justify-self:end;padding:4px 13px;font-size:20px}
 #out{text-align:center;font-size:18px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
 #out img{margin:auto;background:#fff;padding:10px;border-radius:14px}
+.hero{height:auto;text-align:center;padding:26px 16px 20px;background:linear-gradient(160deg,#ffffff12,#ffffff03)}
+.ring{width:168px;height:168px;margin:0 auto 18px;border-radius:50%;padding:5px;position:relative;isolation:isolate;cursor:pointer}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;background:conic-gradient(var(--amber),var(--mint),#c79bff,var(--amber));animation:spin 5s linear infinite;box-shadow:0 0 45px #f5b45b55}
+.hero .ring img{width:100%;height:100%;border-radius:50%;border:4px solid var(--bg);object-position:50% 25%;animation:none}
+.ring.pop{animation:pop .4s}
+#quote{color:var(--mint)}
+.card svg{width:44px;height:44px;padding:10px;border-radius:15px;background:linear-gradient(140deg,var(--c),#ffffff10);color:#160f08;box-shadow:0 8px 20px -8px var(--c)}
+.card{background:linear-gradient(160deg,#ffffff10,#ffffff05)}
+#fav{justify-self:start;font-size:12px;padding:8px 13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{50%{transform:scale(1.1) rotate(-6deg)}}
 @keyframes up{from{opacity:0;transform:translateY(22px)}}
 @keyframes zoom{to{transform:scale(1.07)}}
 @keyframes drift{to{transform:translate(8%,-6%) rotate(8deg)}}
