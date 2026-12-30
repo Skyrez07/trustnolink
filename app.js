@@ -146,3 +146,77 @@ $("mascot").onclick = () => {
 };
 $("welcome").textContent = `Bienvenue ${tg?.initDataUnsafe?.user?.first_name || ""}. Tes outils, au même endroit.`;
 render();
+
+// Navigation
+const views = [["home","Accueil","M3 11l9-8 9 8v10h-6v-6H9v6H3z"],["toolsView","Outils","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],["memo","Carnet",icons["Note"]],["game","Jeu",icons["Dé"]]];
+function show(id) {
+  views.forEach(([v], i) => { $(v).hidden = v !== id; $("dock").children[i].className = v === id ? "on" : ""; });
+  if (id !== "game") stopGame();
+  scrollTo(0, 0);
+}
+views.forEach(([id, label, d]) => {
+  const b = document.createElement("button");
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${d}"/></svg>${label}`;
+  b.onclick = () => show(id); $("dock").append(b);
+});
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+// Carnet
+let items = load("tnl_items", []), best = load("tnl_best", 0);
+function paint() {
+  $("sNotes").textContent = items.filter(x => x.kind === "note").length;
+  $("sTasks").textContent = items.filter(x => x.kind === "task" && !x.done).length;
+  $("sBest").textContent = best;
+  $("items").replaceChildren(...items.map((x, i) => {
+    const row = document.createElement("div"), text = document.createElement("span");
+    row.className = "item" + (x.done ? " done" : ""); text.textContent = x.text; row.append(text);
+    const btn = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { fn(); save("tnl_items", items); paint(); }; row.append(b); };
+    if (x.kind === "task") btn(x.done ? "Reprendre" : "Fait", () => x.done = !x.done);
+    btn("Supprimer", () => items.splice(i, 1));
+    return row;
+  }));
+}
+$("add").onsubmit = e => {
+  e.preventDefault(); const text = $("text").value.trim(); if (!text) return;
+  items.unshift({ text, kind: $("kind").value }); $("text").value = ""; save("tnl_items", items); paint();
+};
+
+// Analyse express
+$("scan").onsubmit = e => {
+  e.preventDefault(); const v = $("verdict"); v.hidden = false;
+  try { const r = checkLink($("link").value.trim()); v.textContent = r; v.className = r.includes("Aucun signe") ? "box" : "box bad"; }
+  catch (_) { v.textContent = "Lien invalide."; v.className = "box bad"; }
+};
+
+// Thèmes
+const themes = [["#f5b45b","#9fd8bd"],["#b79cff","#ff9bd0"],["#6fd3ff","#7dffb2"],["#ff8a70","#ffd36e"]];
+function theme(i) {
+  const [a, m] = themes[i] || themes[0];
+  document.documentElement.style.setProperty("--amber", a);
+  document.documentElement.style.setProperty("--mint", m);
+  save("tnl_theme", i);
+}
+themes.forEach(([a, m], i) => {
+  const b = document.createElement("button"); b.style.background = `linear-gradient(135deg,${a},${m})`;
+  b.setAttribute("aria-label", "Thème " + (i + 1)); b.onclick = () => theme(i); $("themes").append(b);
+});
+
+// Jeu
+let score = 0, clock, left = 0;
+function move() {
+  const a = $("arena"), p = $("prey");
+  p.style.left = rnd(Math.max(1, a.clientWidth - 82)) + "px"; p.style.top = rnd(Math.max(1, a.clientHeight - 82)) + "px";
+}
+function stopGame() { clearInterval(clock); $("prey").hidden = true; $("start").hidden = false; }
+$("start").onclick = () => {
+  score = 0; left = 20; $("start").hidden = true; $("prey").hidden = false; move();
+  $("score").textContent = "Score 0 - 20 s";
+  clock = setInterval(() => {
+    left--; move(); $("score").textContent = `Score ${score} - ${left} s`;
+    if (!left) { stopGame(); best = Math.max(best, score); save("tnl_best", best); paint(); $("score").textContent = `Terminé : ${score} points. Record : ${best}`; $("start").textContent = "Rejouer"; }
+  }, 1000);
+};
+$("prey").onpointerdown = () => { score++; move(); $("score").textContent = `Score ${score} - ${left} s`; tg?.HapticFeedback?.impactOccurred("light"); };
+
+theme(load("tnl_theme", 0)); paint(); show("home");

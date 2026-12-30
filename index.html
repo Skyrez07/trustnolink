@@ -5,23 +5,51 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TrustNoLink</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=22">
-<script src="https://telegram.org/js/telegram-web-app.js?v=22"></script>
+<link rel="stylesheet" href="style.css?v=30">
+<script src="https://telegram.org/js/telegram-web-app.js?v=30"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 <div class="aurora"></div>
+<div id="splash"><img src="cat.jpg" alt=""><b>TrustNoLink</b><i></i></div>
 <main>
+  <section class="view" id="home">
   <header class="hero">
     <div class="ring"><img src="cat.jpg" alt="Le chat de TrustNoLink" id="mascot"></div>
     <h1>Trust no link.<br><em>Trust the cat.</em></h1>
     <p id="welcome"></p>
     <p id="quote" aria-live="polite">Touche le chat</p>
   </header>
-  <input id="search" type="search" placeholder="Rechercher un outil">
-  <nav id="tabs"></nav>
-  <section id="grid"></section>
+    <div class="stats">
+      <div><b id="sNotes">0</b><small>notes</small></div>
+      <div><b id="sTasks">0</b><small>à faire</small></div>
+      <div><b id="sBest">0</b><small>record</small></div>
+    </div>
+    <h3>Analyse express</h3>
+    <form id="scan" class="row"><input id="link" placeholder="Colle un lien suspect"><button class="primary">Scanner</button></form>
+    <div id="verdict" class="box" hidden></div>
+    <h3>Thème</h3>
+    <div id="themes" class="row"></div>
+  </section>
+  <section class="view" id="toolsView" hidden>
+    <h2>Outils</h2>
+    <input id="search" type="search" placeholder="Rechercher un outil">
+    <nav id="tabs"></nav>
+    <div id="grid"></div>
+  </section>
+  <section class="view" id="memo" hidden>
+    <h2>Mon carnet</h2>
+    <form id="add" class="row"><input id="text" placeholder="Écrire ici" maxlength="300"><select id="kind"><option value="task">Tâche</option><option value="note">Note</option></select><button class="primary">+</button></form>
+    <p>Enregistré sur ce téléphone uniquement, séparé des notes du bot.</p>
+    <div id="items"></div>
+  </section>
+  <section class="view" id="game" hidden>
+    <h2>Attrape le chat</h2>
+    <p id="score">20 secondes pour le toucher un maximum de fois.</p>
+    <div id="arena"><img id="prey" src="cat.jpg" alt="Attrape le chat" hidden><button id="start" class="primary">Jouer</button></div>
+  </section>
 </main>
+<nav id="dock"></nav>
 <div id="modal" hidden>
   <div class="sheet">
     <button id="close" aria-label="Fermer">&times;</button>
@@ -32,6 +60,6 @@
     <button id="copy" class="ghost">Copier</button>
   </div>
 </div>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>
