@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TrustNoLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="aurora"></div>
+<main>
+  <header class="hero">
+    <img src="cat.jpg" alt="Le chat de TrustNoLink">
+    <div class="shade"></div>
+    <span class="badge">TrustNoLink</span>
+    <div class="title"><h1>Trust no link.<br><em>Trust the cat.</em></h1><p id="welcome"></p></div>
+  </header>
+  <input id="search" type="search" placeholder="Rechercher un outil">
+  <nav id="tabs"></nav>
+  <section id="grid"></section>
+</main>
+<div id="modal" hidden>
+  <div class="sheet">
+    <button id="close" aria-label="Fermer">&times;</button>
+    <h2 id="name"></h2><p id="desc"></p>
+    <input id="field" autocomplete="off">
+    <button id="run" class="primary"></button>
+    <div id="out"></div>
+    <button id="copy" class="ghost">Copier</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
