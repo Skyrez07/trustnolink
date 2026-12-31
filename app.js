@@ -420,3 +420,37 @@ addEventListener("touchend", e => {
   view.classList.add(dx < 0 ? "from-right" : "from-left");
 }, { passive: true });
 tg?.setHeaderColor?.("#7fd0ff"); tg?.setBackgroundColor?.("#7fd0ff");
+
+// Petit chat du fond : il court vers le doigt ou la souris
+const runner = document.createElement("div");
+runner.id = "runner"; runner.setAttribute("aria-hidden", "true");
+runner.innerHTML = `<svg viewBox="0 0 90 60" stroke="#1b1530" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#ffad42">
+  <path class="tail" d="M18 34C2 32 2 16 10 10" fill="none" stroke-width="8"/>
+  <path class="tail" d="M18 34C2 32 2 16 10 10" fill="none" stroke="#ffad42" stroke-width="3"/>
+  <path class="leg a" d="M26 40l-4 14"/><path class="leg b" d="M36 42v13"/><path class="leg a" d="M50 42v13"/><path class="leg b" d="M60 40l4 14"/>
+  <ellipse cx="42" cy="35" rx="27" ry="14"/>
+  <path d="M54 22l2-17 11 9 10-9 3 18z"/><circle cx="67" cy="27" r="16"/>
+  <path d="M61 25v2M74 25v2M66 32l2 2 2-2" fill="none"/></svg>`;
+document.body.append(runner);
+const pos = { x: 40, y: innerHeight - 160 }, goal = { ...pos };
+let flip = 1, frame = 0, previous = 0;
+function step(time) {
+  const dt = Math.min(48, time - previous || 16); previous = time;
+  const dx = goal.x - pos.x, dy = goal.y - pos.y, far = Math.hypot(dx, dy);
+  if (far > 3) {
+    const move = Math.min(far, Math.max(1, far * 0.08), 9) * dt / 16;
+    pos.x += dx / far * move; pos.y += dy / far * move;
+    if (Math.abs(dx) > 4) flip = dx < 0 ? -1 : 1;
+  }
+  runner.classList.toggle("running", far > 3);
+  runner.style.transform = `translate(${pos.x - 45}px, ${pos.y - 30}px) scaleX(${flip})`;
+  frame = far > 3 ? requestAnimationFrame(step) : 0;
+}
+function chase(x, y) {
+  goal.x = x; goal.y = y;
+  if (!frame) { previous = 0; frame = requestAnimationFrame(step); }
+}
+addEventListener("pointermove", e => chase(e.clientX, e.clientY), { passive: true });
+addEventListener("pointerdown", e => chase(e.clientX, e.clientY), { passive: true });
+addEventListener("touchmove", e => chase(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+chase(innerWidth / 2, innerHeight - 160);

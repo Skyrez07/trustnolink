@@ -103,3 +103,15 @@ body::before{background:
 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 180' preserveAspectRatio='none'%3E%3Cpath d='M0 90Q90 10 210 80T400 60V180H0z' fill='%238fdc7a' stroke='%231b1530' stroke-width='3'/%3E%3Cpath d='M0 140Q120 80 240 135T400 120V180H0z' fill='%235fc46a' stroke='%231b1530' stroke-width='3'/%3E%3C/svg%3E") bottom/100% 26vh no-repeat,
 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='260' fill='%23fff'%3E%3Cpath d='M30 70a22 22 0 0122-22 30 30 0 0156-4 22 22 0 0120 26z'/%3E%3Cpath d='M190 200a18 18 0 0118-18 25 25 0 0146-3 18 18 0 0116 21z'/%3E%3C/svg%3E"),
 linear-gradient(#7fd0ff,#e3f6ff 75%)}
+
+/* Chat qui court dans le fond */
+#runner{position:fixed;left:0;top:0;width:90px;height:60px;z-index:-1;pointer-events:none}
+#runner svg{display:block;overflow:visible}
+#runner .tail{transform-origin:18px 34px;animation:wag 1.4s ease-in-out infinite alternate}
+#runner .leg{transform-box:fill-box;transform-origin:50% 0}
+#runner.running .leg{animation:run .26s linear infinite alternate}
+#runner.running .leg.b{animation-delay:-.26s}
+#runner.running svg{animation:bounce .26s ease-in-out infinite alternate}
+@keyframes run{from{transform:rotate(35deg)}to{transform:rotate(-35deg)}}
+@keyframes bounce{to{translate:0 -5px}}
+@keyframes wag{to{transform:rotate(18deg)}}
