@@ -550,3 +550,62 @@ function pinboard() {
   }));
 }
 pinboard(); fiche(opened - 1);
+
+// Animations des dossiers et de l'enquête
+function effect(cls, html, time) {
+  const el = document.createElement("div");
+  el.className = cls; el.innerHTML = html; document.body.append(el);
+  setTimeout(() => el.remove(), time);
+  return el;
+}
+const openFolder = () => effect("opening", '<div class="dossier"><i class="back"></i><i class="paper"></i><i class="paper two"></i><i class="cover">Dossier</i></div>', 900);
+const stampIt = text => { effect("stampfx", "<b></b>", 1300).firstChild.textContent = text; tg?.HapticFeedback?.impactOccurred("heavy"); };
+$("files").addEventListener("click", e => { if (e.target.closest(".file:not(:disabled)")) openFolder(); }, true);
+$("caseTabs").addEventListener("click", openFolder);
+let typing;
+const plainPage = page;
+page = (title, text, buttons) => {
+  plainPage(title, text, buttons);
+  const sheet = $("sheet"), p = sheet.querySelector("p");
+  sheet.classList.remove("slide"); void sheet.offsetWidth; sheet.classList.add("slide");
+  clearInterval(typing);
+  let i = 0; p.textContent = "";
+  typing = setInterval(() => {
+    i += 2; p.textContent = text.slice(0, i);
+    if (i >= text.length) clearInterval(typing);
+  }, 16);
+  sheet.onclick = () => { clearInterval(typing); p.textContent = text; };
+  [...$("choices").children].forEach((b, k) => b.style.animationDelay = k * 90 + "ms");
+  if (title === "Affaire résolue") stampIt("Affaire classée");
+  if (title === "Accusation rejetée") stampIt("Rejeté");
+};
+const plainGet = get;
+get = id => { const fresh = id && !found.has(id); plainGet(id); if (fresh) stampIt("Pièce ajoutée"); };
+
+// Refermer les dossiers (fiches du tableau et feuille d'enquête)
+function closer(target, extra) {
+  const b = document.createElement("button");
+  b.className = "shut"; b.textContent = "Refermer le dossier";
+  b.onclick = () => {
+    clearInterval(typing);
+    effect("opening closing", '<div class="dossier"><i class="back"></i><i class="paper"></i><i class="cover">Dossier</i></div>', 900);
+    target.classList.add("fold");
+    setTimeout(() => { target.classList.remove("fold"); target.hidden = true; extra?.(); }, 400);
+  };
+  return b;
+}
+const plainFiche = fiche;
+fiche = i => {
+  $("fiche").hidden = i < 0 && opened > 0;
+  plainFiche(i);
+  if (i >= 0) $("fiche").append(closer($("fiche")));
+};
+$("fiche").replaceChildren();
+fiche(-1);
+const typedPage = page;
+page = (title, text, buttons) => {
+  $("sheet").hidden = $("choices").hidden = false;
+  typedPage(title, text, buttons);
+  $("sheet").append(closer($("sheet"), () => $("choices").hidden = true));
+};
+sections.Dossier();
