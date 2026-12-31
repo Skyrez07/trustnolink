@@ -219,22 +219,64 @@ themes.forEach(([a, m], i) => {
   b.setAttribute("aria-label", "Thème " + (i + 1)); b.onclick = () => theme(i); $("themes").append(b);
 });
 
-// Jeu
-let score = 0, clock, left = 0;
-function move() {
+// Jeu à gestes
+tg?.disableVerticalSwipes?.();
+const gestures = { tap: "Tape le chat", double: "Double tape", hold: "Maintiens appuyé", swipe: "Caresse (glisse)" };
+let score = 0, combo = 0, clock, endAt = 0, want = "tap", start, holdTimer, lastTap = 0;
+function next() {
   const a = $("arena"), p = $("prey");
-  p.style.left = rnd(Math.max(1, a.clientWidth - 82)) + "px"; p.style.top = rnd(Math.max(1, a.clientHeight - 82)) + "px";
+  want = pick(Object.keys(gestures)); lastTap = 0;
+  $("order").textContent = gestures[want];
+  p.style.left = rnd(Math.max(1, a.clientWidth - 110)) + "px";
+  p.style.top = 60 + rnd(Math.max(1, a.clientHeight - 180)) + "px";
+  p.classList.remove("in"); void p.offsetWidth; p.classList.add("in");
 }
-function stopGame() { clearInterval(clock); $("prey").hidden = true; $("start").hidden = false; }
+function burst(text, x, y) {
+  const s = document.createElement("span"), r = $("arena").getBoundingClientRect();
+  s.className = "burst"; s.textContent = text;
+  s.style.left = x - r.left - 30 + "px"; s.style.top = y - r.top - 30 + "px";
+  $("arena").append(s); setTimeout(() => s.remove(), 700);
+}
+function done(kind, e) {
+  if ($("prey").hidden) return;
+  if (kind === want) {
+    const gain = 1 + Math.floor(++combo / 5); score += gain; burst("+" + gain, e.clientX, e.clientY);
+    tg?.HapticFeedback?.impactOccurred("light"); next();
+  } else { combo = 0; burst("Raté", e.clientX, e.clientY); tg?.HapticFeedback?.notificationOccurred("error"); }
+  $("pts").textContent = score; $("combo").textContent = "Combo x" + (1 + Math.floor(combo / 5));
+}
+function stopGame() {
+  clearInterval(clock); clearTimeout(holdTimer); start = null;
+  $("prey").hidden = true; $("start").hidden = false;
+}
 $("start").onclick = () => {
-  score = 0; left = 20; $("start").hidden = true; $("prey").hidden = false; move();
-  $("score").textContent = "Score 0 - 20 s";
+  score = combo = 0; endAt = Date.now() + 30000; $("pts").textContent = 0; $("combo").textContent = "Combo x1";
+  $("start").hidden = true; $("prey").hidden = false; next();
   clock = setInterval(() => {
-    left--; move(); $("score").textContent = `Score ${score} - ${left} s`;
-    if (!left) { stopGame(); best = Math.max(best, score); save("tnl_best", best); paint(); $("score").textContent = `Terminé : ${score} points. Record : ${best}`; $("start").textContent = "Rejouer"; }
-  }, 1000);
+    const left = Math.max(0, endAt - Date.now());
+    $("secs").textContent = Math.ceil(left / 1000); $("timebar").style.width = left / 300 + "%";
+    if (!left) {
+      stopGame(); best = Math.max(best, score); save("tnl_best", best); paint();
+      $("order").textContent = `${score} points ! Record : ${best}`; $("start").textContent = "Rejouer";
+    }
+  }, 100);
 };
-$("prey").onpointerdown = () => { score++; move(); $("score").textContent = `Score ${score} - ${left} s`; tg?.HapticFeedback?.impactOccurred("light"); };
+$("prey").onpointerdown = e => {
+  e.preventDefault(); $("prey").setPointerCapture(e.pointerId);
+  start = { x: e.clientX, y: e.clientY };
+  holdTimer = setTimeout(() => { if (start && want === "hold") { start = null; done("hold", e); } }, 550);
+};
+$("prey").onpointermove = e => {
+  if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 45) { clearTimeout(holdTimer); start = null; done("swipe", e); }
+};
+$("prey").onpointerup = e => {
+  if (!start) return;
+  clearTimeout(holdTimer); start = null;
+  if (want !== "double") return done("tap", e);
+  if (Date.now() - lastTap < 450) done("double", e); else lastTap = Date.now();
+};
+$("prey").onpointercancel = () => { clearTimeout(holdTimer); start = null; };
+$("prey").oncontextmenu = e => e.preventDefault();
 
 theme(load("tnl_theme", 0)); paint(); show("home");
 
@@ -352,3 +394,9 @@ if (location.hash.startsWith("#dl=")) {
     $("run").click();
   } catch (_) {}
 }
+
+// Animation des boutons du bas
+[...$("dock").children].forEach(b => b.addEventListener("click", () => {
+  b.classList.remove("go"); void b.offsetWidth; b.classList.add("go");
+  tg?.HapticFeedback?.selectionChanged();
+}));
