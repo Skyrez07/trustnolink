@@ -141,10 +141,10 @@ $("fav").onclick = () => {
 };
 $("mascot").onclick = () => {
   const r = document.querySelector(".ring"); r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
-  $("quote").textContent = pick(["Miaou. Ce lien est louche.", "Vérifie avant de cliquer.", "Pas de croquettes, pas de clic.", "Je surveille."]);
+  $("quote").textContent = pick(["miaou: 403", "exit code 0", "sudo croquettes", "git push --force : non"]);
   tg?.HapticFeedback?.impactOccurred("medium");
 };
-$("welcome").textContent = `Bienvenue ${tg?.initDataUnsafe?.user?.first_name || ""}. Tes outils, au même endroit.`;
+$("welcome").textContent = `user: ${tg?.initDataUnsafe?.user?.first_name || "invité"}`;
 render();
 
 // Navigation
@@ -190,7 +190,7 @@ $("scan").onsubmit = e => {
 };
 
 // Thèmes
-const themes = [["#f5b45b","#9fd8bd"],["#b79cff","#ff9bd0"],["#6fd3ff","#7dffb2"],["#ff8a70","#ffd36e"]];
+const themes = [["#3fb950","#58a6ff"],["#58a6ff","#3fb950"],["#d29922","#c9d1d9"],["#f85149","#c9d1d9"]];
 function theme(i) {
   const [a, m] = themes[i] || themes[0];
   document.documentElement.style.setProperty("--amber", a);
@@ -198,7 +198,7 @@ function theme(i) {
   save("tnl_theme", i);
 }
 themes.forEach(([a, m], i) => {
-  const b = document.createElement("button"); b.style.background = `linear-gradient(135deg,${a},${m})`;
+  const b = document.createElement("button"); b.style.background = a;
   b.setAttribute("aria-label", "Thème " + (i + 1)); b.onclick = () => theme(i); $("themes").append(b);
 });
 
