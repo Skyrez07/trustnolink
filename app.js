@@ -476,3 +476,83 @@ addEventListener("pointerdown", e => {
 addEventListener("pointermove", e => chase(e.clientX, e.clientY), { passive: true });
 addEventListener("touchmove", e => chase(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
 chase(innerWidth / 2, innerHeight - 150);
+
+// Enquête de l'inspecteur Moustache (histoire inventée)
+const people = {
+  "Mme Pivoine, la boulangère": [
+    ["Que s'est-il passé ?", "À 14 h, un SMS : mon colis était bloqué, 2 euros à payer. J'ai cliqué... et ma cagnotte a disparu !"],
+    ["Qui savait pour le colis ?", "J'en ai parlé ce matin à Gaspard le facteur et à Victor, mon voisin. Nina n'était pas là."]],
+  "Gaspard, le facteur": [
+    ["Où étiez-vous à 14 h ?", "En tournée, les deux mains sur le vélo. Toute la rue des Lilas m'a vu."],
+    ["Que contenait le colis ?", "Aucune idée ! Je n'ouvre jamais les paquets, moi."]],
+  "Nina, l'informaticienne": [
+    ["Que dit le lien ?", "lap0ste-colis.xyz. Un zéro à la place du o. Le site a été créé ce midi."],
+    ["Étiez-vous au courant ?", "Pas du tout. Je l'ai appris quand elle a crié."]],
+  "Victor, le voisin": [
+    ["Saviez-vous pour le colis ?", "Quel colis ? Personne ne m'a jamais parlé d'un colis."],
+    ["Que faisiez-vous à 14 h ?", "La sieste. Franchement, tout ça pour des chaussures rouges..."]]
+};
+const asked = new Set(), total = Object.values(people).flat().length;
+const talk = (who, say) => { $("who").textContent = who; $("say").textContent = say; };
+function choices(list) {
+  $("choices").replaceChildren(...list.map(([label, fn]) => {
+    const b = document.createElement("button"); b.textContent = label; b.onclick = fn; return b;
+  }));
+  $("clues").textContent = `Questions posées : ${asked.size}/${total}`;
+}
+function office() {
+  const list = Object.keys(people).map(n => [n, () => meet(n)]);
+  if (asked.size === total) list.push(["Accuser quelqu'un", accuse]);
+  choices(list);
+}
+function meet(name) {
+  talk(name, "Bonjour, inspecteur. Je vous écoute.");
+  choices([...people[name].map(([q, answer]) => [q, () => { asked.add(q + name); talk(name, answer); meet.after(name); }]), ["Retour au bureau", () => { intro(); }]]);
+}
+meet.after = name => choices([["Autre question", () => meet(name)], ["Retour au bureau", intro]]);
+function intro() {
+  talk("Inspecteur Moustache", asked.size === total ? "J'ai tout entendu. Quelqu'un en sait trop..." : "Un faux SMS a vidé une cagnotte. Interrogeons les témoins.");
+  office();
+}
+function accuse() {
+  talk("Inspecteur Moustache", "Qui a envoyé le faux lien ?");
+  choices(Object.keys(people).slice(1).map(n => [n, () => {
+    const win = n.startsWith("Victor");
+    talk("Inspecteur Moustache", win
+      ? "Victor ! Vous n'aviez jamais entendu parler du colis, mais vous saviez qu'il contenait des chaussures rouges. Miaou, affaire classée."
+      : "Hmm, ça ne colle pas. Relisons les réponses : quelqu'un se contredit.");
+    choices(win ? [["Rejouer", () => { asked.clear(); intro(); }]] : [["Revoir les témoins", intro]]);
+  }]));
+}
+intro();
+views.push(["case", "Enquête"]);
+const tab = document.createElement("button");
+tab.innerHTML = svg(["M10 4a6 6 0 100 12 6 6 0 000-12z", "M10 4a6 6 0 100 12 6 6 0 000-12zM14.500 14.500L21 21"]) + "Enquête";
+tab.onclick = () => show("case");
+$("dock").append(tab);
+
+// Icônes "détective" : [aplat, traits]
+const lens = "M10 3a7 7 0 100 14 7 7 0 000-14z", handle = "M15 15l6 6";
+Object.assign(icons, {
+  "Vérifier un lien": [lens, lens + handle + "M7 10l2 2 4-4"],
+  "Scanner un QR": [lens, lens + handle + "M7 7h2v2H7zM11 7h2v2h-2zM7 11h2v2H7zM12 12h1"],
+  "Liens d'un message": ["M3 6h18v13H3z", "M3 6h18v13H3zM3 6l9 7 9-7"],
+  "Force du mot de passe": ["M8 3a5 5 0 100 10A5 5 0 008 3z", "M8 3a5 5 0 100 10A5 5 0 008 3zM11.500 11.500L21 21M16 16l3-3M19 19l2-2M7 7h.1"],
+  "Mot de passe": ["M5 10h14v11H5z", "M5 10h14v11H5zM8 10V7a4 4 0 018 0v3M12 14a1.500 1.500 0 100 .1M12 15v3"],
+  "Historique": ["M3 6h7l2 3h9v11H3z", "M3 20V6h7l2 3h9v11H3zM12 12v3l2 1"],
+  "Quiz anti-arnaque": ["M3 9c5 2 13 2 18 0-1 8-6 9-9 4-3 5-8 4-9-4z", "M3 9c5 2 13 2 18 0-1 8-6 9-9 4-3 5-8 4-9-4zM6.500 12.500h2M15.500 12.500h2"],
+  "Calculatrice": ["M7 5h10v4H7z", "M5 2h14v20H5zM8 13h2M14 13h2M8 17h2M14 17h2"],
+  "Minuteur": ["M6 3h12c0 6-6 6-6 9 0-3-6-3-6-9zM6 21h12c0-6-6-6-6-9 0 3-6 3-6 9z", "M5 3h14M5 21h14M6 3c0 6 6 6 6 9s-6 3-6 9M18 3c0 6-6 6-6 9s6 3 6 9"],
+  "QR code": ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-7z"],
+  "Note": ["M5 3h14v18H5z", "M5 3h14v18H5zM3 7h4M3 12h4M3 17h4M10 8h6M10 12h6"],
+  "Analyse": ["M12 3a9 9 0 100 18 9 9 0 000-18z", "M7 12a5 5 0 0110 0v3M10 18v-6a2 2 0 014 0c0 4 1 5 1 6M12 12v4M12 3a9 9 0 109 9"]
+});
+const hat = ["M7 15l1-8c1-3 3 0 4-1s3-2 4 1l1 8z", "M2 16c6 4 14 4 20 0M7 15l1-8c1-3 3 0 4-1s3-2 4 1l1 8M7 12h10"];
+const paw = ["M12 12c-4 0-7 7-3 8 2 0 2-1 3-1s1 1 3 1c4-1 1-8-3-8z", "M12 12c-4 0-7 7-3 8 2 0 2-1 3-1s1 1 3 1c4-1 1-8-3-8zM5 10h.1M8.500 6h.1M15.500 6h.1M19 10h.1"];
+const dockIcons = [
+  ["M5 3h14v18H5z", "M5 21V3h14v18M3 21h18M15 12h.1M8 7h8v2H8z"],
+  ["M3 8h18v12H3z", "M3 8h18v12H3zM9 8V5h6v3M3 13h7M14 13h7M10 11h4v4h-4z"],
+  icons["Note"], paw, hat
+];
+[...$("dock").children].forEach((b, i) => b.innerHTML = svg(dockIcons[i]) + views[i][1]);
+render();

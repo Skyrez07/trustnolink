@@ -139,3 +139,26 @@ linear-gradient(#7fd0ff,#e3f6ff 75%)}
 @keyframes sleep{from{transform:translateY(6px) scale(1.02,.9)}to{transform:translateY(6px) scale(1.05,.94)}}
 @keyframes zzz{30%{opacity:1}100%{opacity:0;transform:translate(14px,-24px)}}
 @keyframes dust{to{transform:translateY(-10px) scale(2);opacity:0}}
+
+/* Bureau de détective */
+body{background:#c99a6b}
+body::before{background:
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' stroke='%231b1530' stroke-width='3'%3E%3Cpath fill='%237a4a2b' d='M0 140h400v60H0z'/%3E%3Cpath fill='%23a86a3d' d='M0 128h400v16H0z'/%3E%3Cpath fill='%232f6b52' d='M55 128q4-55 42-55t42 55z'/%3E%3Cpath fill='%23ffd23f' d='M70 84h54l-8-18H78z'/%3E%3Cpath fill='%23fffdf6' d='M190 112l52-6 5 24-52 4zM255 108h50v22h-50z'/%3E%3Ccircle fill='%23bfe8ff' cx='340' cy='96' r='22'/%3E%3Cpath stroke-width='9' d='M356 112l24 22'/%3E%3C/svg%3E") bottom/100% auto no-repeat,
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' stroke='%231b1530' stroke-width='3'%3E%3Cpath stroke='%23c0392b' fill='none' d='M60 60L190 110L110 220'/%3E%3Cpath fill='%23fff6d8' d='M30 35h60v50H30zM165 80h55v62h-55zM80 195h62v48H80z'/%3E%3Cg fill='%23e74c3c'%3E%3Ccircle cx='60' cy='42' r='6'/%3E%3Ccircle cx='192' cy='88' r='6'/%3E%3Ccircle cx='111' cy='202' r='6'/%3E%3C/g%3E%3C/svg%3E"),
+repeating-linear-gradient(90deg,#d9ab7c 0 34px,#c99a6b 34px 68px)}
+#dock{grid-template-columns:repeat(5,1fr)}
+h3,#home>p,.view>p{color:var(--ink)}
+.talk{display:flex;gap:10px;align-items:flex-start}
+.talk img{width:70px;height:70px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:3px solid var(--ink)}
+.talk div{flex:1;min-height:110px;background:var(--paper);border:3px solid var(--ink);border-radius:4px 20px 20px 20px;padding:10px 12px}
+.talk b{display:block}
+#choices{display:grid;gap:10px;margin-top:14px}
+#clues{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:6px 10px;margin-top:14px;color:var(--ink)}
+
+/* Cartes "pièces à conviction" */
+.card{--g:#f6d9a8;position:relative;border-radius:8px;padding-top:20px;background:#fffdf6}
+.card::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#e74c3c;border:3px solid var(--ink)}
+.card:nth-child(odd){rotate:-1.5deg}.card:nth-child(even){rotate:1.5deg}
+.card:nth-child(n){--g:#f6d9a8}.card:nth-child(3n){--g:#cfe3d4}.card:nth-child(3n+1){--g:#f3c4bb}
+.card svg{width:68px;height:58px;padding:8px 13px;border-radius:4px;color:var(--ink);background:var(--g);transform:none;box-shadow:none;filter:none}
+#dock svg{width:28px;height:28px}
