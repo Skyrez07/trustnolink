@@ -419,4 +419,4 @@ addEventListener("touchend", e => {
   view.classList.remove("from-left", "from-right"); void view.offsetWidth;
   view.classList.add(dx < 0 ? "from-right" : "from-left");
 }, { passive: true });
-tg?.setHeaderColor?.("#8f7bff"); tg?.setBackgroundColor?.("#8f7bff");
+tg?.setHeaderColor?.("#7fd0ff"); tg?.setBackgroundColor?.("#7fd0ff");
