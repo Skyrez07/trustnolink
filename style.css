@@ -52,3 +52,13 @@ input{width:100%;outline:0}input:focus,button:focus-visible{border-color:var(--m
 .card{flex-direction:column;align-items:flex-start;padding:14px}
 .card svg{width:42px;height:42px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 #dock svg{width:23px;height:23px}
+
+/* Tuiles d'icônes */
+.card{--g:#3fb950,#0f7a5a}
+.card:nth-child(6n+2){--g:#58a6ff,#3b4fd8}
+.card:nth-child(6n+3){--g:#bc8cff,#6e40c9}
+.card:nth-child(6n+4){--g:#ff9e64,#d1453b}
+.card:nth-child(6n+5){--g:#ff7eb6,#a8327d}
+.card:nth-child(6n){--g:#39d3d3,#1668a8}
+.card svg{width:50px;height:50px;padding:11px;color:#fff;border:0;border-radius:15px;background:linear-gradient(145deg,var(--g));box-shadow:inset 0 1px 0 #ffffff66,inset 0 -3px 0 #00000033,0 6px 14px #0006;filter:saturate(1.1)}
+.choice{display:block;width:100%;margin-top:8px}

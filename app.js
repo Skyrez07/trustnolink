@@ -262,3 +262,70 @@ $("dl").onclick = () => {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
 };
+
+// Historique des analyses
+const analyse = checkLink;
+checkLink = s => {
+  const r = analyse(s);
+  save("tnl_hist", [(r.includes("Aucun signe") ? "ok     " : "alerte ") + s.slice(0, 80), ...load("tnl_hist", [])].slice(0, 15));
+  return r;
+};
+tools.find(t => t[2] === "Vérifier un lien")[5] = s => checkLink(s);
+
+const links = s => s.match(/(https?:\/\/|www\.)[^\s<>"]+/gi) || [];
+const reader = document.createElement("input");
+reader.type = "file"; reader.accept = "image/*";
+reader.onchange = async () => {
+  const out = $("out");
+  try {
+    const img = await createImageBitmap(reader.files[0]), k = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0, c.width, c.height);
+    const code = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+    if (!code) out.textContent = "Aucun QR code lisible sur cette image.";
+    else { let extra = ""; if (links(code.data).length) extra = "\n\n" + checkLink(links(code.data)[0]); out.textContent = code.data + extra; }
+  } catch (_) { out.textContent = "Image illisible."; }
+  reader.value = "";
+};
+
+function strength(s) {
+  const pool = [[/[a-z]/, 26], [/[A-Z]/, 26], [/\d/, 10], [/[^a-zA-Z0-9]/, 32]].reduce((n, [r, v]) => n + (r.test(s) ? v : 0), 0);
+  let bits = Math.round(s.length * Math.log2(pool));
+  const weak = /^(.)\1+$|password|motdepasse|azerty|qwerty|123456/i.test(s);
+  if (weak) bits = Math.min(bits, 20);
+  const level = bits < 45 ? "Faible" : bits < 70 ? "Moyen" : "Fort";
+  return `${level} (environ ${bits} bits)` + (weak ? "\nMotif très courant." : "") + (s.length < 12 ? "\nVise au moins 12 caractères." : "") + "\n\nEstimation faite sur ton téléphone.";
+}
+
+const traps = [["paypal.com","paypa1.com"],["discord.com","dlscord.com"],["google.com","g00gle.com"],["instagram.com","instagram-login.co"],["amazon.fr","arnazon.fr"],["steamcommunity.com","steamcommunlty.com"],["netflix.com","netflix.account-verif.net"]];
+let points = 0, played = 0;
+function quiz() {
+  const [real, fake] = pick(traps), out = $("out");
+  const choices = rnd(2) ? [real, fake] : [fake, real];
+  out.textContent = `Quelle adresse est fausse ?  ${points}/${played}`;
+  choices.forEach(d => {
+    const b = document.createElement("button"); b.textContent = d; b.className = "choice";
+    b.onclick = () => {
+      played++; if (d === fake) points++;
+      out.textContent = `${d === fake ? "Bien vu." : "Raté."} La fausse : ${fake}\nScore ${points}/${played}`;
+    };
+    out.append(b);
+  });
+}
+
+tools.unshift(
+  ["Outils","","Scanner un QR","Depuis une photo","", () => { reader.click(); return "Choisis une image."; }],
+  ["Texte","","Liens d'un message","Colle le message entier","Salut, va sur www.exemple.com", s => links(s).map(u => { try { return checkLink(u).split("\n\nAnalyse")[0]; } catch (_) { return "Lien illisible"; } }).join("\n\n") || "Aucun lien trouvé."],
+  ["Outils","","Force du mot de passe","Sans rien envoyer","Ton mot de passe", strength],
+  ["Jeux","","Quiz anti-arnaque","Trouve la fausse adresse","", () => { setTimeout(() => { $("copy").hidden = true; quiz(); }); return ""; }],
+  ["Outils","","Historique","Derniers liens analysés","", () => load("tnl_hist", []).join("\n") || "Aucune analyse pour le moment."]
+);
+Object.assign(icons, {
+  "Scanner un QR": ["M7 7h10v10H7z", "M3 8V4a1 1 0 011-1h4M16 3h4a1 1 0 011 1v4M21 16v4a1 1 0 01-1 1h-4M8 21H4a1 1 0 01-1-1v-4M7 12h10"],
+  "Liens d'un message": ["M3 4h18v13H9l-6 4z", "M3 4h18v13H9l-6 4zM10 13l4-5M9 10l-1 1a2 2 0 003 3M15 11l1-1a2 2 0 00-3-3"],
+  "Force du mot de passe": ["M3 14a9 9 0 0118 0v4H3z", "M3 18v-4a9 9 0 0118 0v4M12 15l4-5M3 18h18"],
+  "Quiz anti-arnaque": ["M12 3C7 3 4 6 4 6v7c0 4 4 7 8 8 4-1 8-4 8-8V6s-3-3-8-3z", "M9.500 9.500a2.500 2.500 0 114 2c-1 .800-1.500 1-1.500 2.500M12 17h.1"],
+  "Historique": ["M12 3a9 9 0 100 18 9 9 0 000-18z", "M3 12a9 9 0 109-9 9 9 0 00-7 3.500M5 2v5h5M12 7v5l4 2"]
+});
+$("grid").addEventListener("click", () => $("field").type = current?.[2] === "Force du mot de passe" ? "password" : "text");
+render();
