@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TrustNoLink</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=71">
-<script src="https://telegram.org/js/telegram-web-app.js?v=71"></script>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=80">
+<script src="https://telegram.org/js/telegram-web-app.js?v=80"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
-<div id="boot"><img src="cat.jpg" alt=""><h1>Trust No Link.<br>Trust The Cat.</h1><pre id="log"></pre><div class="bar"><i></i></div></div>
+<div id="boot"><div class="folder"><span class="stamp">Confidentiel</span><img src="cat.jpg" alt=""><h1>Trust No Link.<br>Trust The Cat.</h1><pre id="log"></pre><div class="bar"><i></i></div></div></div>
 <main>
   <section class="view" id="home">
   <header class="hero">
@@ -54,8 +54,9 @@
     <p id="score">Fais le geste demandé avec ton doigt avant que le temps soit écoulé.</p>
   </section>
   <section class="view" id="case" hidden>
-    <h2>Le colis piégé</h2>
-    <div class="talk"><img src="cat.jpg" alt=""><div><b id="who"></b><span id="say"></span></div></div>
+    <h2>L'affaire Delorme</h2>
+    <nav id="caseTabs" class="row"></nav>
+    <article id="sheet"></article>
     <div id="choices"></div>
     <p id="clues"></p>
   </section>
@@ -73,6 +74,6 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="app.js?v=71"></script>
+<script src="app.js?v=80"></script>
 </body>
 </html>

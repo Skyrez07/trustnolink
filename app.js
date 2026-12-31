@@ -1,5 +1,5 @@
 const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#8ed8ff"); tg.setBackgroundColor("#8ed8ff"); } catch (_) {} }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#121110"); tg.setBackgroundColor("#121110"); } catch (_) {} }
 const $ = id => document.getElementById(id);
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const pick = a => a[rnd(a.length)];
@@ -207,7 +207,7 @@ $("scan").onsubmit = e => {
 };
 
 // Thèmes
-const themes = [["#ffd23f","#7ee8a8"],["#ff8fbc","#c9a6ff"],["#7ec8ff","#ffd23f"],["#ff9f68","#7ee8a8"]];
+const themes = [["#c8a45c","#8fa3a0"],["#b5524a","#c8a45c"],["#8aa0b8","#c8a45c"],["#8c9b6b","#c8b89a"]];
 function theme(i) {
   const [a, m] = themes[i] || themes[0];
   document.documentElement.style.setProperty("--amber", a);
@@ -281,7 +281,7 @@ $("prey").oncontextmenu = e => e.preventDefault();
 theme(load("tnl_theme", 0)); paint(); show("home");
 
 // Écran de chargement
-["> init trustnolink", "> chargement des outils", "> le chat vérifie les liens", "> prêt"].forEach((line, i) => setTimeout(() => $("log").textContent += line + "\n", i * 450));
+["Ouverture du dossier...", "Relevé des empreintes...", "Audition des témoins...", "L'inspecteur est prêt."].forEach((line, i) => setTimeout(() => $("log").textContent += line + "\n", i * 450));
 setTimeout(() => $("boot").classList.add("done"), 2300);
 
 // Téléchargement du QR code (avec une marge blanche pour qu'il reste lisible)
@@ -419,115 +419,64 @@ addEventListener("touchend", e => {
   view.classList.remove("from-left", "from-right"); void view.offsetWidth;
   view.classList.add(dx < 0 ? "from-right" : "from-left");
 }, { passive: true });
-tg?.setHeaderColor?.("#7fd0ff"); tg?.setBackgroundColor?.("#7fd0ff");
+tg?.setHeaderColor?.("#121110"); tg?.setBackgroundColor?.("#121110");
 
-// Mascotte : elle court vers le doigt, saute à l'arrivée, puis s'endort
-const runner = document.createElement("div");
-runner.id = "runner"; runner.setAttribute("aria-hidden", "true");
-const leg = (c, x) => `<g class="leg ${c}"><path d="M${x} 50v15" stroke-width="11"/><path d="M${x} 50v15" stroke="#c8975f" stroke-width="6"/></g>`;
-runner.innerHTML = `<div class="flip"><svg viewBox="0 0 100 76" width="120" height="91" fill="none" stroke="#1b1530" stroke-linecap="round" stroke-linejoin="round">
-  <ellipse class="shadow" cx="46" cy="70" rx="32" ry="4" fill="#1b153033" stroke="none"/>
-  <g class="body">
-    <g class="tail"><path d="M20 46C3 46 2 26 13 17" stroke-width="12"/><path d="M20 46C3 46 2 26 13 17" stroke="#c8975f" stroke-width="7"/><path d="M5 32l7 1M7 23l6 4" stroke="#7a5332" stroke-width="3"/></g>
-    ${leg("back far", 30)}${leg("front far", 62)}
-    <ellipse cx="44" cy="46" rx="27" ry="16" fill="#c8975f" stroke-width="3"/>
-    <ellipse cx="50" cy="53" rx="15" ry="7" fill="#f3e3c8" stroke="none"/>
-    <path d="M28 33l4 10M38 31l3 10M48 31l1 9" stroke="#7a5332" stroke-width="4"/>
-    ${leg("back", 25)}${leg("front", 57)}
-    <g class="head"><clipPath id="face"><circle cx="68" cy="28" r="23"/></clipPath>
-      <image href="cat.jpg" x="33.9" y="-1.7" width="72.6" height="96.8" clip-path="url(#face)"/>
-      <circle cx="68" cy="28" r="23" stroke-width="3"/></g>
-  </g></svg></div>
-  <span class="zzz">z z Z</span>`;
-document.body.append(runner);
-const pos = { x: 70, y: innerHeight - 150 }, goal = { ...pos };
-let flip = 1, frame = 0, previous = 0, speed = 0, dust = 0, nap;
-function puff(cls, text) {
-  const s = document.createElement("span"); s.className = cls; s.textContent = text;
-  s.style.left = pos.x - flip * (cls === "dust" ? 35 : 0) + "px"; s.style.top = pos.y + (cls === "dust" ? 24 : -40) + "px";
-  document.body.append(s); setTimeout(() => s.remove(), 800);
-}
-function step(time) {
-  const dt = Math.min(48, time - previous || 16) / 16; previous = time;
-  const dx = goal.x - pos.x, dy = goal.y - pos.y, far = Math.hypot(dx, dy);
-  if (far > 6) {
-    speed += (Math.min(9, far * 0.07 + 1) - speed) * 0.12 * dt;
-    const move = Math.min(far, speed * dt);
-    pos.x += dx / far * move; pos.y += dy / far * move;
-    if (Math.abs(dx) > 12) flip = dx < 0 ? -1 : 1;
-    if ((dust += move) > 45) { dust = 0; puff("dust", ""); }
-  }
-  runner.style.transform = `translate(${pos.x - 60}px, ${pos.y - 45}px)`;
-  runner.firstElementChild.style.transform = `scaleX(${flip})`;
-  if (far > 6) { frame = requestAnimationFrame(step); return; }
-  frame = 0; speed = 0; runner.classList.remove("running"); runner.classList.add("land");
-  nap = setTimeout(() => runner.classList.add("sleeping"), 5000);
-}
-function chase(x, y) {
-  goal.x = x; goal.y = y;
-  if (frame || Math.hypot(x - pos.x, y - pos.y) <= 6) return;
-  clearTimeout(nap); runner.classList.remove("sleeping", "land"); runner.classList.add("running");
-  previous = 0; frame = requestAnimationFrame(step);
-}
-addEventListener("pointerdown", e => {
-  if (Math.hypot(e.clientX - pos.x, e.clientY - pos.y) < 55) puff("love", "\u2665");
-  chase(e.clientX, e.clientY);
-}, { passive: true });
-addEventListener("pointermove", e => chase(e.clientX, e.clientY), { passive: true });
-addEventListener("touchmove", e => chase(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-chase(innerWidth / 2, innerHeight - 150);
-
-// Enquête de l'inspecteur Moustache (histoire inventée)
-const people = {
-  "Mme Pivoine, la boulangère": [
-    ["Que s'est-il passé ?", "À 14 h, un SMS : mon colis était bloqué, 2 euros à payer. J'ai cliqué... et ma cagnotte a disparu !"],
-    ["Qui savait pour le colis ?", "J'en ai parlé ce matin à Gaspard le facteur et à Victor, mon voisin. Nina n'était pas là."]],
-  "Gaspard, le facteur": [
-    ["Où étiez-vous à 14 h ?", "En tournée, les deux mains sur le vélo. Toute la rue des Lilas m'a vu."],
-    ["Que contenait le colis ?", "Aucune idée ! Je n'ouvre jamais les paquets, moi."]],
-  "Nina, l'informaticienne": [
-    ["Que dit le lien ?", "lap0ste-colis.xyz. Un zéro à la place du o. Le site a été créé ce midi."],
-    ["Étiez-vous au courant ?", "Pas du tout. Je l'ai appris quand elle a crié."]],
-  "Victor, le voisin": [
-    ["Saviez-vous pour le colis ?", "Quel colis ? Personne ne m'a jamais parlé d'un colis."],
-    ["Que faisiez-vous à 14 h ?", "La sieste. Franchement, tout ça pour des chaussures rouges..."]]
+// L'affaire Delorme (fiction)
+const intro = "Saint-Aubrac, 14 novembre. Antoine Delorme, 58 ans, horloger et collectionneur, est retrouvé mort dans son bureau. Sa nièce a appelé la police à 23 h 15. Le médecin situe le décès entre 22 h et 23 h.";
+const places = {
+  "Bureau": ["cups", "Deux tasses de café. L'une porte une trace de rouge à lèvres, l'autre est intacte et sucrée. Delorme ne prenait jamais de sucre."],
+  "Cheminée": ["paper", "Un papier à moitié brûlé : « ...expertise lundi. Si les montres sont fausses, je porte plainte. A.D. »"],
+  "Registre": ["book", "Douze montres vendues comme anciennes. En marge, de la main de Delorme : « M.V. les a fournies »."],
+  "Jardin": ["tracks", "Des traces de pneus fraîches près de la petite porte. La pluie s'est arrêtée à 22 h."]
 };
-const asked = new Set(), total = Object.values(people).flat().length;
-const talk = (who, say) => { $("who").textContent = who; $("say").textContent = say; };
-function choices(list) {
-  $("choices").replaceChildren(...list.map(([label, fn]) => {
+// [question, réponse, indice nécessaire, indice obtenu]
+const witnesses = {
+  "Hélène Roux, gouvernante": [
+    ["Quand êtes-vous partie ?", "À 21 h 30. Monsieur attendait quelqu'un. Il avait sorti le sucrier."],
+    ["Qui prend du sucre ?", "Monsieur Vidal. Trois morceaux, toujours.", "cups", "sugar"]],
+  "Claire Delorme, nièce": [
+    ["Pourquoi êtes-vous venue ?", "Pour lui demander de l'argent. Nous avions pris un café à 19 h, puis je suis revenue à 23 h 15."],
+    ["Vous héritez de tout ?", "Oui. Je sais ce que vous pensez. J'étais à la gare jusqu'à 23 h, mon billet le prouve."]],
+  "Marc Vidal, associé": [
+    ["Où étiez-vous ce soir ?", "Au théâtre municipal. J'ai vu la pièce jusqu'au salut final, vers 23 h.", null, "alibi"],
+    ["Parlez-moi des montres.", "Antoine était satisfait de nos affaires. Il n'y a jamais eu de problème.", "book"]],
+  "M. Lang, directeur du théâtre": [
+    ["La représentation d'hier ?", "Interrompue à 21 h 45 par une panne de courant. Tout le monde est rentré. Il n'y a eu aucun salut.", "alibi", "theatre"]]
+};
+const proofs = { cups: "Tasse sucrée", paper: "Lettre brûlée", book: "Registre annoté", tracks: "Traces de pneus", sugar: "Vidal prend trois sucres", alibi: "Alibi de Vidal : le théâtre", theatre: "Représentation annulée à 21 h 45" };
+let found = new Set(load("tnl_case", []));
+function page(title, text, buttons = []) {
+  const t = document.createElement("h3"), p = document.createElement("p");
+  t.textContent = title; p.textContent = text; $("sheet").replaceChildren(t, p);
+  $("choices").replaceChildren(...buttons.map(([label, fn]) => {
     const b = document.createElement("button"); b.textContent = label; b.onclick = fn; return b;
   }));
-  $("clues").textContent = `Questions posées : ${asked.size}/${total}`;
+  $("clues").textContent = `Indices réunis : ${found.size}/${Object.keys(proofs).length}`;
 }
-function office() {
-  const list = Object.keys(people).map(n => [n, () => meet(n)]);
-  if (asked.size === total) list.push(["Accuser quelqu'un", accuse]);
-  choices(list);
+function get(id) { if (id) { found.add(id); save("tnl_case", [...found]); } }
+function interview(name, reply = "Je vous écoute.") {
+  page(name, reply, witnesses[name].filter(q => !q[2] || found.has(q[2])).map(([q, answer, , gain]) => [q, () => { get(gain); interview(name, answer); }]));
 }
-function meet(name) {
-  talk(name, "Bonjour, inspecteur. Je vous écoute.");
-  choices([...people[name].map(([q, answer]) => [q, () => { asked.add(q + name); talk(name, answer); meet.after(name); }]), ["Retour au bureau", () => { intro(); }]]);
-}
-meet.after = name => choices([["Autre question", () => meet(name)], ["Retour au bureau", intro]]);
-function intro() {
-  talk("Inspecteur Moustache", asked.size === total ? "J'ai tout entendu. Quelqu'un en sait trop..." : "Un faux SMS a vidé une cagnotte. Interrogeons les témoins.");
-  office();
-}
-function accuse() {
-  talk("Inspecteur Moustache", "Qui a envoyé le faux lien ?");
-  choices(Object.keys(people).slice(1).map(n => [n, () => {
-    const win = n.startsWith("Victor");
-    talk("Inspecteur Moustache", win
-      ? "Victor ! Vous n'aviez jamais entendu parler du colis, mais vous saviez qu'il contenait des chaussures rouges. Miaou, affaire classée."
-      : "Hmm, ça ne colle pas. Relisons les réponses : quelqu'un se contredit.");
-    choices(win ? [["Rejouer", () => { asked.clear(); intro(); }]] : [["Revoir les témoins", intro]]);
+const sections = {
+  "Dossier": () => page("Les faits", intro),
+  "Lieux": () => page("Scène de crime", "Choisissez ce que vous examinez.", Object.entries(places).map(([n, [id, text]]) => [n, () => { get(id); page(n, text, [["Autre lieu", sections.Lieux]]); }])),
+  "Témoins": () => page("Auditions", "Certaines questions n'apparaissent qu'avec le bon indice.", Object.keys(witnesses).map(n => [n, () => interview(n)])),
+  "Preuves": () => page("Pièces à conviction", [...found].map(id => "- " + proofs[id]).join("\n") || "Aucune pièce pour le moment."),
+  "Verdict": () => page("Qui est coupable ?", "Il faudra ensuite la preuve qui le confond.", ["Hélène Roux", "Claire Delorme", "Marc Vidal"].map(n => [n, () => proof(n)]))
+};
+function proof(who) {
+  if (!found.size) return page("Verdict", "Vous n'avez aucune preuve.");
+  page(who, "Quelle pièce démonte sa version ?", [...found].map(id => [proofs[id], () => {
+    const win = who === "Marc Vidal" && id === "theatre";
+    page(win ? "Affaire résolue" : "Accusation rejetée", win
+      ? "Vidal a menti sur sa soirée. Confronté au témoignage du directeur, il avoue : Delorme avait découvert les fausses montres et allait porter plainte."
+      : "Cette pièce ne suffit pas. Le juge refuse le mandat.", [["Recommencer l'enquête", () => { found.clear(); save("tnl_case", []); sections.Dossier(); }]]);
   }]));
 }
-intro();
+$("caseTabs").replaceChildren(...Object.entries(sections).map(([n, fn]) => { const b = document.createElement("button"); b.textContent = n; b.onclick = fn; return b; }));
+sections.Dossier();
 views.push(["case", "Enquête"]);
 const tab = document.createElement("button");
-tab.innerHTML = svg(["M10 4a6 6 0 100 12 6 6 0 000-12z", "M10 4a6 6 0 100 12 6 6 0 000-12zM14.500 14.500L21 21"]) + "Enquête";
 tab.onclick = () => show("case");
 $("dock").append(tab);
 
