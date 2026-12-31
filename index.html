@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TrustNoLink</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=51">
-<script src="https://telegram.org/js/telegram-web-app.js?v=51"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=60">
+<script src="https://telegram.org/js/telegram-web-app.js?v=60"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -23,26 +23,26 @@
       <div><b id="sTasks">0</b><small>à faire</small></div>
       <div><b id="sBest">0</b><small>record</small></div>
     </div>
-    <h3>$ scan --url</h3>
-    <form id="scan" class="row"><input id="link" placeholder="Colle un lien suspect"><button class="primary">run</button></form>
+    <h3>Scanner un lien</h3>
+    <form id="scan" class="row"><input id="link" placeholder="Colle un lien suspect"><button class="primary">Scanner</button></form>
     <div id="verdict" class="box" hidden></div>
-    <h3>$ theme</h3>
+    <h3>Couleurs</h3>
     <div id="themes" class="row"></div>
   </section>
   <section class="view" id="toolsView" hidden>
-    <h2>~/outils</h2>
+    <h2>Outils</h2>
     <input id="search" type="search" placeholder="Rechercher un outil">
     <nav id="tabs"></nav>
     <div id="grid"></div>
   </section>
   <section class="view" id="memo" hidden>
-    <h2>~/carnet</h2>
+    <h2>Mon carnet</h2>
     <form id="add" class="row"><input id="text" placeholder="Écrire ici" maxlength="300"><select id="kind"><option value="task">Tâche</option><option value="note">Note</option></select><button class="primary">+</button></form>
     <p>Enregistré sur ce téléphone uniquement, séparé des notes du bot.</p>
     <div id="items"></div>
   </section>
   <section class="view" id="game" hidden>
-    <h2>~/jeu</h2>
+    <h2>Attrape le chat</h2>
     <p id="score">20 secondes pour le toucher un maximum de fois.</p>
     <div id="arena"><img id="prey" src="cat.jpg" alt="Attrape le chat" hidden><button id="start" class="primary">Jouer</button></div>
   </section>
@@ -60,6 +60,6 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="app.js?v=51"></script>
+<script src="app.js?v=60"></script>
 </body>
 </html>

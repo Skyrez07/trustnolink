@@ -1,5 +1,5 @@
 const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0c0a09"); tg.setBackgroundColor("#0c0a09"); } catch (_) {} }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#8ed8ff"); tg.setBackgroundColor("#8ed8ff"); } catch (_) {} }
 const $ = id => document.getElementById(id);
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const pick = a => a[rnd(a.length)];
@@ -207,7 +207,7 @@ $("scan").onsubmit = e => {
 };
 
 // Thèmes
-const themes = [["#3fb950","#58a6ff"],["#58a6ff","#3fb950"],["#d29922","#c9d1d9"],["#f85149","#c9d1d9"]];
+const themes = [["#ffd23f","#7ee8a8"],["#ff8fbc","#c9a6ff"],["#7ec8ff","#ffd23f"],["#ff9f68","#7ee8a8"]];
 function theme(i) {
   const [a, m] = themes[i] || themes[0];
   document.documentElement.style.setProperty("--amber", a);
