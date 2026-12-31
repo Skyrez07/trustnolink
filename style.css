@@ -87,3 +87,12 @@ button:focus-visible{outline:3px solid #ff5d8f}
 @keyframes appear{from{transform:scale(0) rotate(-180deg)}}
 @keyframes float{to{transform:translateY(-60px) scale(1.4);opacity:0}}
 @keyframes drift{to{transform:translateX(60px)}}
+
+/* Fond coucher de soleil avec pattes */
+body{min-height:100vh;background:#ff9f9f}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='%23fff' fill-opacity='.22'%3E%3Cg transform='rotate(-20 40 40)'%3E%3Cellipse cx='40' cy='47' rx='13' ry='11'/%3E%3Ccircle cx='23' cy='34' r='6'/%3E%3Ccircle cx='34' cy='24' r='6'/%3E%3Ccircle cx='48' cy='24' r='6'/%3E%3Ccircle cx='58' cy='35' r='6'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(170deg,#8f7bff,#ff8fbc 55%,#ffc36e)}
+.from-right{animation:fromRight .3s ease-out}
+.from-left{animation:fromLeft .3s ease-out}
+main{overflow-x:clip;touch-action:pan-y}
+@keyframes fromRight{from{transform:translateX(70px);opacity:0}}
+@keyframes fromLeft{from{transform:translateX(-70px);opacity:0}}

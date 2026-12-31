@@ -400,3 +400,23 @@ if (location.hash.startsWith("#dl=")) {
   b.classList.remove("go"); void b.offsetWidth; b.classList.add("go");
   tg?.HapticFeedback?.selectionChanged();
 }));
+
+// Glisser à gauche ou à droite pour changer d'onglet
+let swipeFrom = null;
+addEventListener("touchstart", e => {
+  const blocked = e.touches.length > 1 || e.target.closest("#modal, #tabs, #arena, #dock, input, select");
+  swipeFrom = blocked ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+addEventListener("touchend", e => {
+  if (!swipeFrom) return;
+  const dx = e.changedTouches[0].clientX - swipeFrom.x, dy = e.changedTouches[0].clientY - swipeFrom.y;
+  swipeFrom = null;
+  if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const now = views.findIndex(([id]) => !$(id).hidden), to = now + (dx < 0 ? 1 : -1);
+  if (to < 0 || to >= views.length) return;
+  $("dock").children[to].click();
+  const view = $(views[to][0]);
+  view.classList.remove("from-left", "from-right"); void view.offsetWidth;
+  view.classList.add(dx < 0 ? "from-right" : "from-left");
+}, { passive: true });
+tg?.setHeaderColor?.("#8f7bff"); tg?.setBackgroundColor?.("#8f7bff");
