@@ -329,3 +329,26 @@ Object.assign(icons, {
 });
 $("grid").addEventListener("click", () => $("field").type = current?.[2] === "Force du mot de passe" ? "password" : "text");
 render();
+
+// Telegram bloque les téléchargements : on ouvre le QR dans le navigateur.
+// Le texte passe après le # : il n'est pas envoyé au serveur.
+$("dl").onclick = () => {
+  const canvas = $("out").querySelector("canvas"); if (!canvas) return;
+  if (tg?.initData) return tg.openLink(location.origin + location.pathname + "#dl=" + encodeURIComponent($("field").value.trim()));
+  const c = document.createElement("canvas"), m = 24;
+  c.width = canvas.width + m * 2; c.height = canvas.height + m * 2;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(canvas, m, m);
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png"); a.download = "trustnolink-qr.png";
+  document.body.append(a); a.click(); a.remove();
+};
+if (location.hash.startsWith("#dl=")) {
+  try {
+    const text = decodeURIComponent(location.hash.slice(4));
+    show("toolsView");
+    open(tools.find(t => t[2] === "QR code"));
+    $("field").value = text;
+    $("run").click();
+  } catch (_) {}
+}
