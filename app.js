@@ -505,3 +505,48 @@ const dockIcons = [
 ];
 [...$("dock").children].forEach((b, i) => b.innerHTML = svg(dockIcons[i]) + views[i][1]);
 render();
+
+// Le grand tableau : dossiers de cybersécurité ouverts un par un
+const cases = [
+  ["Hameçonnage", "Un message presse d'agir : colis, banque, compte bloqué.", "Ne clique pas. Va toi-même sur le site officiel."],
+  ["Faux domaines", "paypa1.com ou dlscord.com imitent un vrai nom à une lettre près.", "Lis l'adresse lettre par lettre."],
+  ["Mots de passe", "Un mot de passe réutilisé ouvre tous tes comptes après une seule fuite.", "Un mot de passe différent partout, avec un gestionnaire."],
+  ["Double authentification", "Le mot de passe seul peut être volé.", "Active un code par application. Ne le donne jamais à personne."],
+  ["QR codes piégés", "Un autocollant peut recouvrir le vrai QR code d'une borne.", "Vérifie l'adresse affichée avant d'ouvrir."],
+  ["Liens raccourcis", "bit.ly et autres cachent la destination.", "Fais-les analyser par le bot avant de cliquer."],
+  ["Fichiers suspects", "Un .apk ou .exe reçu par message peut prendre le contrôle de l'appareil.", "N'installe que depuis les boutiques officielles."],
+  ["Mises à jour", "Les failles connues sont exploitées sur les appareils en retard.", "Installe les mises à jour sans attendre."]
+];
+let opened = load("tnl_files", 0);
+$("detective").innerHTML = `<svg viewBox="0 0 120 200" stroke="#14100b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M42 160v32h-10M74 160v32h12" fill="none" stroke="#2b251d" stroke-width="12"/>
+  <path d="M36 82Q60 70 84 82l12 84H24z" fill="#8a7350"/>
+  <path d="M48 78l12 26 12-26z" fill="#e8e0d0"/><path d="M57 86h6l4 30-7 8-7-8z" fill="#7d2b24"/>
+  <path d="M48 78l-6 34 18-8M72 78l6 34-18-8M60 104v62M31 130h58" fill="none"/>
+  <path d="M38 90L22 132l14 8" fill="none" stroke="#7a6444" stroke-width="13"/>
+  <g class="arm"><path d="M82 90l26-18" fill="none" stroke="#7a6444" stroke-width="13"/><circle cx="111" cy="69" r="7" fill="#c8975f"/></g>
+  <g class="skull"><clipPath id="det"><circle cx="60" cy="52" r="29"/></clipPath>
+  <image href="cat.jpg" x="16.9" y="14.5" width="91.4" height="121.9" clip-path="url(#det)"/><circle cx="60" cy="52" r="29" fill="none"/>
+  <path d="M38 31l5-24q17-9 34 0l5 24z" fill="#4a3d2a"/><path d="M22 33q38-12 76 0-38 9-76 0z" fill="#4a3d2a"/><path d="M41 24h38" stroke="#14100b" stroke-width="6"/></g></svg>`;
+function fiche(i) {
+  const t = document.createElement("h3"), a = document.createElement("p"), b = document.createElement("p");
+  t.textContent = i < 0 ? "Aucun dossier ouvert" : `Dossier ${i + 1} : ${cases[i][0]}`;
+  a.textContent = i < 0 ? "Touche le premier dossier du tableau." : cases[i][1];
+  b.textContent = i < 0 ? "" : "Le réflexe : " + cases[i][2]; b.className = "reflex";
+  $("fiche").replaceChildren(t, a, b);
+  $("fiche").classList.remove("unfold"); void $("fiche").offsetWidth; $("fiche").classList.add("unfold");
+}
+function pinboard() {
+  $("files").replaceChildren(...cases.map(([name], i) => {
+    const b = document.createElement("button");
+    b.className = "file" + (i < opened ? " read" : i > opened ? " locked" : ""); b.disabled = i > opened;
+    b.textContent = i > opened ? "Scellé" : name;
+    b.onclick = () => {
+      if (i === opened) { opened++; save("tnl_files", opened); }
+      const d = $("detective"); d.classList.remove("reach"); void d.offsetWidth; d.classList.add("reach");
+      pinboard(); setTimeout(() => fiche(i), 350);
+    };
+    return b;
+  }));
+}
+pinboard(); fiche(opened - 1);
