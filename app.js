@@ -421,36 +421,58 @@ addEventListener("touchend", e => {
 }, { passive: true });
 tg?.setHeaderColor?.("#7fd0ff"); tg?.setBackgroundColor?.("#7fd0ff");
 
-// Petit chat du fond : il court vers le doigt ou la souris
+// Mascotte : elle court vers le doigt, saute à l'arrivée, puis s'endort
 const runner = document.createElement("div");
 runner.id = "runner"; runner.setAttribute("aria-hidden", "true");
-runner.innerHTML = `<svg viewBox="0 0 90 60" stroke="#1b1530" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#ffad42">
-  <path class="tail" d="M18 34C2 32 2 16 10 10" fill="none" stroke-width="8"/>
-  <path class="tail" d="M18 34C2 32 2 16 10 10" fill="none" stroke="#ffad42" stroke-width="3"/>
-  <path class="leg a" d="M26 40l-4 14"/><path class="leg b" d="M36 42v13"/><path class="leg a" d="M50 42v13"/><path class="leg b" d="M60 40l4 14"/>
-  <ellipse cx="42" cy="35" rx="27" ry="14"/>
-  <path d="M54 22l2-17 11 9 10-9 3 18z"/><circle cx="67" cy="27" r="16"/>
-  <path d="M61 25v2M74 25v2M66 32l2 2 2-2" fill="none"/></svg>`;
+const leg = (c, x) => `<g class="leg ${c}"><path d="M${x} 50v15" stroke-width="11"/><path d="M${x} 50v15" stroke="#c8975f" stroke-width="6"/></g>`;
+runner.innerHTML = `<div class="flip"><svg viewBox="0 0 100 76" width="120" height="91" fill="none" stroke="#1b1530" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse class="shadow" cx="46" cy="70" rx="32" ry="4" fill="#1b153033" stroke="none"/>
+  <g class="body">
+    <g class="tail"><path d="M20 46C3 46 2 26 13 17" stroke-width="12"/><path d="M20 46C3 46 2 26 13 17" stroke="#c8975f" stroke-width="7"/><path d="M5 32l7 1M7 23l6 4" stroke="#7a5332" stroke-width="3"/></g>
+    ${leg("back far", 30)}${leg("front far", 62)}
+    <ellipse cx="44" cy="46" rx="27" ry="16" fill="#c8975f" stroke-width="3"/>
+    <ellipse cx="50" cy="53" rx="15" ry="7" fill="#f3e3c8" stroke="none"/>
+    <path d="M28 33l4 10M38 31l3 10M48 31l1 9" stroke="#7a5332" stroke-width="4"/>
+    ${leg("back", 25)}${leg("front", 57)}
+    <g class="head"><clipPath id="face"><circle cx="68" cy="28" r="23"/></clipPath>
+      <image href="cat.jpg" x="33.9" y="-1.7" width="72.6" height="96.8" clip-path="url(#face)"/>
+      <circle cx="68" cy="28" r="23" stroke-width="3"/></g>
+  </g></svg></div>
+  <span class="zzz">z z Z</span>`;
 document.body.append(runner);
-const pos = { x: 40, y: innerHeight - 160 }, goal = { ...pos };
-let flip = 1, frame = 0, previous = 0;
+const pos = { x: 70, y: innerHeight - 150 }, goal = { ...pos };
+let flip = 1, frame = 0, previous = 0, speed = 0, dust = 0, nap;
+function puff(cls, text) {
+  const s = document.createElement("span"); s.className = cls; s.textContent = text;
+  s.style.left = pos.x - flip * (cls === "dust" ? 35 : 0) + "px"; s.style.top = pos.y + (cls === "dust" ? 24 : -40) + "px";
+  document.body.append(s); setTimeout(() => s.remove(), 800);
+}
 function step(time) {
-  const dt = Math.min(48, time - previous || 16); previous = time;
+  const dt = Math.min(48, time - previous || 16) / 16; previous = time;
   const dx = goal.x - pos.x, dy = goal.y - pos.y, far = Math.hypot(dx, dy);
-  if (far > 3) {
-    const move = Math.min(far, Math.max(1, far * 0.08), 9) * dt / 16;
+  if (far > 6) {
+    speed += (Math.min(9, far * 0.07 + 1) - speed) * 0.12 * dt;
+    const move = Math.min(far, speed * dt);
     pos.x += dx / far * move; pos.y += dy / far * move;
-    if (Math.abs(dx) > 4) flip = dx < 0 ? -1 : 1;
+    if (Math.abs(dx) > 12) flip = dx < 0 ? -1 : 1;
+    if ((dust += move) > 45) { dust = 0; puff("dust", ""); }
   }
-  runner.classList.toggle("running", far > 3);
-  runner.style.transform = `translate(${pos.x - 45}px, ${pos.y - 30}px) scaleX(${flip})`;
-  frame = far > 3 ? requestAnimationFrame(step) : 0;
+  runner.style.transform = `translate(${pos.x - 60}px, ${pos.y - 45}px)`;
+  runner.firstElementChild.style.transform = `scaleX(${flip})`;
+  if (far > 6) { frame = requestAnimationFrame(step); return; }
+  frame = 0; speed = 0; runner.classList.remove("running"); runner.classList.add("land");
+  nap = setTimeout(() => runner.classList.add("sleeping"), 5000);
 }
 function chase(x, y) {
   goal.x = x; goal.y = y;
-  if (!frame) { previous = 0; frame = requestAnimationFrame(step); }
+  if (frame || Math.hypot(x - pos.x, y - pos.y) <= 6) return;
+  clearTimeout(nap); runner.classList.remove("sleeping", "land"); runner.classList.add("running");
+  previous = 0; frame = requestAnimationFrame(step);
 }
+addEventListener("pointerdown", e => {
+  if (Math.hypot(e.clientX - pos.x, e.clientY - pos.y) < 55) puff("love", "\u2665");
+  chase(e.clientX, e.clientY);
+}, { passive: true });
 addEventListener("pointermove", e => chase(e.clientX, e.clientY), { passive: true });
-addEventListener("pointerdown", e => chase(e.clientX, e.clientY), { passive: true });
 addEventListener("touchmove", e => chase(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-chase(innerWidth / 2, innerHeight - 160);
+chase(innerWidth / 2, innerHeight - 150);

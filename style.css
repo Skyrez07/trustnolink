@@ -104,14 +104,38 @@ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4
 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='260' fill='%23fff'%3E%3Cpath d='M30 70a22 22 0 0122-22 30 30 0 0156-4 22 22 0 0120 26z'/%3E%3Cpath d='M190 200a18 18 0 0118-18 25 25 0 0146-3 18 18 0 0116 21z'/%3E%3C/svg%3E"),
 linear-gradient(#7fd0ff,#e3f6ff 75%)}
 
-/* Chat qui court dans le fond */
-#runner{position:fixed;left:0;top:0;width:90px;height:60px;z-index:-1;pointer-events:none}
+/* Mascotte du fond */
+#runner{position:fixed;left:0;top:0;width:120px;height:91px;z-index:-1;pointer-events:none}
 #runner svg{display:block;overflow:visible}
-#runner .tail{transform-origin:18px 34px;animation:wag 1.4s ease-in-out infinite alternate}
-#runner .leg{transform-box:fill-box;transform-origin:50% 0}
-#runner.running .leg{animation:run .26s linear infinite alternate}
-#runner.running .leg.b{animation-delay:-.26s}
-#runner.running svg{animation:bounce .26s ease-in-out infinite alternate}
-@keyframes run{from{transform:rotate(35deg)}to{transform:rotate(-35deg)}}
-@keyframes bounce{to{translate:0 -5px}}
-@keyframes wag{to{transform:rotate(18deg)}}
+#runner .tail{transform-origin:20px 46px;animation:wag 1.6s ease-in-out infinite alternate}
+#runner .head{transform-origin:64px 46px;animation:tilt 3.5s ease-in-out infinite}
+#runner .body{transform-origin:46px 66px;animation:breathe 1.8s ease-in-out infinite alternate}
+#runner .leg{transform-box:fill-box;transform-origin:50% 10%}
+#runner.running .body{animation:gallop .36s ease-in-out infinite}
+#runner.running .tail{animation:wag .18s ease-in-out infinite alternate}
+#runner.running .head{animation:nod .36s ease-in-out infinite}
+#runner.running .front{animation:front .36s ease-in-out infinite}
+#runner.running .back{animation:back .36s ease-in-out infinite}
+#runner.running .far{animation-delay:-.07s}
+#runner.running .shadow{animation:shade .36s ease-in-out infinite;transform-origin:46px 70px}
+#runner.land .flip svg{animation:land .5s ease-out}
+#runner.sleeping .body{animation:sleep 2.4s ease-in-out infinite alternate}
+#runner.sleeping .head{animation:none;transform:translate(3px,11px) rotate(14deg)}
+#runner.sleeping .tail{animation:none;transform:rotate(-28deg)}
+.zzz{position:absolute;right:0;top:-8px;font-weight:700;color:#1b1530;opacity:0}
+#runner.sleeping .zzz{animation:zzz 2.4s ease-in-out infinite}
+.dust,.love{position:fixed;pointer-events:none;z-index:-1}
+.dust{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #1b1530;animation:dust .6s ease-out forwards}
+.love{font-size:30px;color:#ff5d8f;-webkit-text-stroke:2px #1b1530;animation:float .8s forwards;z-index:4}
+@keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
+@keyframes tilt{0%,60%,100%{transform:rotate(0)}70%,85%{transform:rotate(9deg)}}
+@keyframes breathe{to{transform:scale(1.025,.97)}}
+@keyframes gallop{0%,100%{transform:translateY(0) scale(.94,1.05) rotate(3deg)}50%{transform:translateY(-10px) scale(1.1,.92) rotate(-6deg)}}
+@keyframes nod{50%{transform:rotate(7deg)}}
+@keyframes front{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-55deg)}}
+@keyframes back{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(55deg)}}
+@keyframes shade{50%{transform:scaleX(.7);opacity:.5}}
+@keyframes land{30%{transform:translateY(-16px) scale(.95,1.08)}65%{transform:translateY(3px) scale(1.12,.86)}}
+@keyframes sleep{from{transform:translateY(6px) scale(1.02,.9)}to{transform:translateY(6px) scale(1.05,.94)}}
+@keyframes zzz{30%{opacity:1}100%{opacity:0;transform:translate(14px,-24px)}}
+@keyframes dust{to{transform:translateY(-10px) scale(2);opacity:0}}
