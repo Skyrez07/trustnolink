@@ -39,3 +39,16 @@ input{width:100%;outline:0}input:focus,button:focus-visible{border-color:var(--m
 #prey{position:absolute;width:82px;height:82px;object-fit:cover;object-position:50% 25%;border-radius:6px;border:2px solid var(--amber);touch-action:manipulation}
 @keyframes blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#boot{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;transition:opacity .35s,visibility .35s}
+#boot.done{opacity:0;visibility:hidden}
+#boot img{width:120px;height:120px;object-fit:cover;object-position:50% 25%;border-radius:8px;border:1px solid var(--line)}
+#boot h1{text-align:center}
+#boot pre{font:inherit;font-size:11px;color:var(--muted);height:76px;width:240px;margin:0}
+.bar{width:240px;height:4px;background:var(--line)}.bar i{display:block;height:100%;background:var(--amber);animation:load 2.2s linear both}
+@keyframes load{from{width:0}}
+.hero h1{font-size:17px}
+#grid{grid-template-columns:1fr 1fr}
+.card{flex-direction:column;align-items:flex-start;padding:14px}
+.card svg{width:42px;height:42px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#dock svg{width:23px;height:23px}

@@ -18,31 +18,33 @@ function calc(s) {
 
 // Icônes dessinées pour TrustNoLink (grille 24x24)
 const icons = {
- "Vérifier un lien":"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",
- "Calculatrice":"M6 3h12v18H6zM9 7h6M9 12h.1M12 12h.1M15 12h.1M9 16h.1M12 16h.1M15 16h.1",
- "Mot de passe":"M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 14v3",
- "QR code":"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM19 14h1",
- "Dé":"M5 5h14v14H5zM9 9h.1M12 12h.1M15 15h.1",
- "Pile ou face":"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7a5 5 0 100 10 5 5 0 000-10z",
- "Faire un choix":"M4 7h4l8 10h4M4 17h4l8-10h4M18 5l2 2-2 2M18 15l2 2-2 2",
- "Pseudos":"M12 4a4 4 0 100 8 4 4 0 000-8zM5 21c0-8 14-8 14 0",
- "Couleur":"M12 3s-7 7-7 11a7 7 0 0014 0c0-4-7-11-7-11z",
- "UUID":"M9 3L7 21M17 3l-2 18M4 8h17M3 16h17",
- "Analyse":"M4 20V4M4 20h16M8 17v-5M13 17V7M18 17v-8",
- "Encoder Base64":"M8 6l-6 6 6 6M16 6l6 6-6 6",
- "Décoder Base64":"M9 4H6v16h3M15 4h3v16h-3M9 12h6",
- "Encoder URL":"M10 14l4-4M8 11l-3 3a3.5 3.5 0 005 5l3-3M11 8l3-3a3.5 3.5 0 015 5l-3 3",
- "Décoder URL":"M5 12a7 7 0 107-7H6M9 2L6 5l3 3",
- "Minuteur":"M12 6a8 8 0 100 16 8 8 0 000-16zM12 10v4l3 2M9 2h6",
- "Note":"M5 3h10l4 4v14H5zM8 11h8M8 15h6",
- "Tâche":"M4 4h16v16H4zM8 12l3 3 5-6",
- "Rappel":"M6 17v-6a6 6 0 0112 0v6l2 2H4zM10 22h4",
- "Favoris":"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.500-2.900-5.5 2.9 1-6.2L3 9.6l6.200-.9z",
- "Statistiques":"M12 3v9h9a9 9 0 11-9-9z",
- "Quiz":"M9 9a3 3 0 115 2c-2 1-2 2-2 3M12 18h.1"
+ "Vérifier un lien":["M12 2.5l8 3V12c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V5.500z","M8.500 12l2.500 2.500 4.500-5"],
+ "Calculatrice":["M7 5h10v4H7z","M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zM8 13h2M14 13h2M8 17h2M14 17h2"],
+ "Mot de passe":["M5 10h14a1 1 0 011 1v9a1 1 0 01-1 1H5a1 1 0 01-1-1v-9a1 1 0 011-1z","M8 10V7a4 4 0 018 0v3M12 14v3"],
+ "QR code":["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z","M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3M21 14v7h-4M14 21h.1"],
+ "Dé":["M12 2l9 5v10l-9 5-9-5V7z","M3 7l9 5 9-5M12 12v10M12 7h.1M7 13h.1M7 17h.1M17 15h.1"],
+ "Pile ou face":["M9 3a7 7 0 100 14A7 7 0 009 3z","M15 7.500a7 7 0 11-7.500 9M9 7v6"],
+ "Faire un choix":["M12 3l3 4H9z","M12 21v-7M12 14c0-4-7-3-7-9M12 14c0-4 7-3 7-9M2.500 7.500L5 5l2.500 2.500M16.500 7.500L19 5l2.500 2.500"],
+ "Pseudos":["M3 5h18v14H3z","M3 5h18v14H3zM9 9a2 2 0 100 4 2 2 0 000-4zM6 16c1-3 5-3 6 0M14 10h4M14 14h3"],
+ "Couleur":["M12 3a9 9 0 100 18c3 0 0-4 3-5s6 1 6-4c0-5-4-9-9-9z","M7.500 11h.1M10 7.500h.1M14.500 7.500h.1"],
+ "UUID":["M3 5h18v14H3z","M7 9v6M10 9v6M14 9v6M17 9v6M3 5h3M3 19h3M18 5h3M18 19h3"],
+ "Analyse":["M5 3h9l5 5v13H5z","M14 3v5h5M8 12h8M8 16h5"],
+ "Encoder Base64":["M3 6h9v12H3z","M7 12h13M16 8l4 4-4 4"],
+ "Décoder Base64":["M12 6h9v12h-9z","M17 12H4M8 8l-4 4 4 4"],
+ "Encoder URL":["M4 4h16v16H4z","M10 14l4-4M9 11l-2 2a3 3 0 004 4l2-2M11 9l2-2a3 3 0 014 4l-2 2"],
+ "Décoder URL":["M12 3a9 9 0 100 18 9 9 0 000-18z","M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"],
+ "Minuteur":["M12 6a8 8 0 100 16 8 8 0 000-16z","M12 10v4l3 2M9 2h6M12 2v4"],
+ "Note":["M5 3h14v12l-6 6H5z","M19 15h-6v6M8 8h8M8 12h5"],
+ "Tâche":["M4 4h16v16H4z","M4 4h16v16H4zM8 12l3 3 5-6"],
+ "Rappel":["M6 17V10a6 6 0 0112 0v7z","M4 17h16M10 21h4M12 2v2"],
+ "Favoris":["M12 3l2.800 5.700 6.200.9-4.500 4.400 1 6.200-5.500-2.900-5.500 2.900 1-6.200L3 9.600l6.200-.9z",""],
+ "Statistiques":["M4 13h4v8H4zM10 3h4v18h-4zM16 9h4v12h-4z",""],
+ "Quiz":["M12 3a9 9 0 100 18 9 9 0 000-18z","M9 9.500a3 3 0 115 2c-2 1-2 2-2 3M12 18h.1"],
+ "Jeu":["M7 7h10a5 5 0 015 5l-1 6c-1 2-3 1-5-2H8c-2 3-4 4-5 2l-1-6a5 5 0 015-5z","M7 10v4M5 12h4M15.500 11h.1M18 13h.1M12 7V4"]
 };
 icons["Mes notes"] = icons["Note"]; icons["Mes tâches"] = icons["Tâche"];
-const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[n]}"/></svg>`;
+const svg = ([a, b]) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${a}" fill="currentColor" fill-opacity=".22"/><path d="${b}"/></svg>`;
+const icon = n => svg(icons[n]);
 
 function checkLink(s) {
   const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : "https://" + s), alerts = [];
@@ -139,16 +141,31 @@ $("fav").onclick = () => {
   try { localStorage.setItem("tnl_favs", JSON.stringify(favs)); } catch (_) {}
   paintFav(); render();
 };
+const facts = [
+  "un chat dort souvent 12 à 16 heures par jour.",
+  "les chats ne perçoivent pas le goût sucré.",
+  "le motif de la truffe d'un chat est unique.",
+  "un chat a une trentaine de muscles dans chaque oreille.",
+  "les chats ont une troisième paupière.",
+  "les chats adultes miaulent surtout pour parler aux humains.",
+  "ses moustaches l'aident à jauger les passages étroits.",
+  "en 1947, un papillon de nuit coincé dans un ordinateur a été noté comme un vrai bug.",
+  "le ver Morris a paralysé une partie d'Internet en 1988.",
+  "le premier spam par e-mail connu date de 1978.",
+  "le cadenas HTTPS chiffre la connexion, mais ne prouve pas que le site est honnête."
+];
 $("mascot").onclick = () => {
   const r = document.querySelector(".ring"); r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
-  $("quote").textContent = pick(["miaou: 403", "exit code 0", "sudo croquettes", "git push --force : non"]);
+  let fact;
+  do fact = pick(facts); while ($("quote").textContent.endsWith(fact));
+  $("quote").textContent = "Fun fact : " + fact;
   tg?.HapticFeedback?.impactOccurred("medium");
 };
 $("welcome").textContent = `user: ${tg?.initDataUnsafe?.user?.first_name || "invité"}`;
 render();
 
 // Navigation
-const views = [["home","Accueil","M3 11l9-8 9 8v10h-6v-6H9v6H3z"],["toolsView","Outils","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],["memo","Carnet",icons["Note"]],["game","Jeu",icons["Dé"]]];
+const views = [["home","Accueil",["M5 10l7-6 7 6v11H5z","M2 12l10-9 10 9M9 21v-7h6v7"]],["toolsView","Outils",["M3 8h18v12H3z","M3 8h18v12H3zM9 8V5h6v3M3 13h18M12 11v4"]],["memo","Carnet",icons["Note"]],["game","Jeu",icons["Jeu"]]];
 function show(id) {
   views.forEach(([v], i) => { $(v).hidden = v !== id; $("dock").children[i].className = v === id ? "on" : ""; });
   if (id !== "game") stopGame();
@@ -156,7 +173,7 @@ function show(id) {
 }
 views.forEach(([id, label, d]) => {
   const b = document.createElement("button");
-  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${d}"/></svg>${label}`;
+  b.innerHTML = svg(d) + label;
   b.onclick = () => show(id); $("dock").append(b);
 });
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
@@ -220,3 +237,7 @@ $("start").onclick = () => {
 $("prey").onpointerdown = () => { score++; move(); $("score").textContent = `Score ${score} - ${left} s`; tg?.HapticFeedback?.impactOccurred("light"); };
 
 theme(load("tnl_theme", 0)); paint(); show("home");
+
+// Écran de chargement
+["> init trustnolink", "> chargement des outils", "> le chat vérifie les liens", "> prêt"].forEach((line, i) => setTimeout(() => $("log").textContent += line + "\n", i * 450));
+setTimeout(() => $("boot").classList.add("done"), 2300);
