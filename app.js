@@ -241,3 +241,24 @@ theme(load("tnl_theme", 0)); paint(); show("home");
 // Écran de chargement
 ["> init trustnolink", "> chargement des outils", "> le chat vérifie les liens", "> prêt"].forEach((line, i) => setTimeout(() => $("log").textContent += line + "\n", i * 450));
 setTimeout(() => $("boot").classList.add("done"), 2300);
+
+// Téléchargement du QR code (avec une marge blanche pour qu'il reste lisible)
+$("run").addEventListener("click", () => { $("dl").hidden = !(current[2] === "QR code" && $("out").querySelector("canvas")); });
+$("grid").addEventListener("click", () => $("dl").hidden = true);
+$("dl").onclick = () => {
+  const src = $("out").querySelector("canvas"); if (!src) return;
+  const c = document.createElement("canvas"), m = 24;
+  c.width = src.width + m * 2; c.height = src.height + m * 2;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, m, m);
+  c.toBlob(async blob => {
+    const file = new File([blob], "trustnolink-qr.png", { type: "image/png" });
+    try {
+      if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] });
+    } catch (e) { if (e.name === "AbortError") return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+};
