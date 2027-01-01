@@ -73,6 +73,7 @@ function tools() {
   main.append(title("Créer un QR code"), form, qr, download,
     title("Générer un mot de passe"),
     button("Nouveau", () => pass.textContent = Array.from({ length: 20 }, () => "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*"[rnd(64)]).join("")), pass,
+    button("Enregistrer dans le coffre", () => { if (pass.textContent) { draft = pass.textContent; open("Coffre"); } }),
     title("Encoder en Base64"), tool("Texte", "Encoder", (v, o) => o.textContent = btoa(String.fromCharCode(...new TextEncoder().encode(v)))),
     title("Décoder du Base64"), tool("Qm9uam91cg==", "Décoder", (v, o) => o.textContent = new TextDecoder().decode(Uint8Array.from(atob(v), c => c.charCodeAt(0)))));
   if (location.hash.startsWith("#dl=")) {
@@ -104,7 +105,73 @@ function guide() {
   main.append(title("Les réflexes"), el("div", { className: "list" }, ...sheets.map(([t, p]) => el("details", {}, el("summary", { textContent: t }), el("p", { textContent: p })))));
 }
 
-const pages = { Scanner: scanner, Outils: tools, Carnet: notes, Guide: guide };
+// Coffre chiffré (AES-GCM, clé dérivée du code maître)
+let vaultKey = null, vaultSalt = null, draft = "";
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
+async function derive(master, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(master), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function store(entries) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vaultKey, new TextEncoder().encode(JSON.stringify(entries)));
+  localStorage.setItem("tnl_vault", JSON.stringify({ salt: b64(vaultSalt), iv: b64(iv), data: b64(data) }));
+}
+async function entries() {
+  const v = JSON.parse(localStorage.getItem("tnl_vault"));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(v.iv) }, vaultKey, bytes(v.data))));
+}
+function vault() {
+  const box = el("div");
+  main.append(title("Coffre (sur cet appareil)"), box);
+  const locked = () => {
+    const saved = localStorage.getItem("tnl_vault");
+    const master = el("input", { type: "password", placeholder: saved ? "Code maître" : "Crée un code maître (8 caractères min.)" });
+    const error = el("small");
+    const form = el("form", {}, el("div", { className: "bar" }, master, el("button", { className: "main", textContent: saved ? "Ouvrir" : "Créer" })), error,
+      el("small", { textContent: "Code oublié = mots de passe perdus. Personne ne peut le récupérer." }));
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (!saved && master.value.length < 8) return error.textContent = "8 caractères minimum.";
+      try {
+        vaultSalt = saved ? bytes(JSON.parse(saved).salt) : crypto.getRandomValues(new Uint8Array(16));
+        vaultKey = await derive(master.value, vaultSalt);
+        if (saved) await entries(); else await store([]);
+        unlocked();
+      } catch (_) { vaultKey = null; error.textContent = saved ? "Code incorrect." : "Impossible d'enregistrer sur cet appareil."; }
+    };
+    box.replaceChildren(form);
+  };
+  const unlocked = async () => {
+    let all = await entries();
+    const site = el("input", { placeholder: "Site ou application" }), pass = el("input", { placeholder: "Mot de passe", value: draft });
+    const list = el("div", { className: "list" });
+    draft = "";
+    const paint = () => list.replaceChildren(...all.map((item, i) => {
+      const secret = el("span", { textContent: item.site });
+      const reveal = button("Voir", () => { const hidden = secret.textContent === item.site; secret.textContent = hidden ? item.pass : item.site; reveal.textContent = hidden ? "Cacher" : "Voir"; });
+      const copy = button("Copier", () => navigator.clipboard.writeText(item.pass).then(() => copy.textContent = "Copié", () => copy.textContent = "Échec"));
+      const remove = button("Retirer", async () => {
+        if (remove.textContent !== "Sûr ?") return remove.textContent = "Sûr ?";
+        all.splice(i, 1); await store(all); paint();
+      });
+      return el("div", { className: "row" }, secret, el("div", { className: "bar" }, reveal, copy, remove));
+    }));
+    const form = el("form", {}, el("div", { className: "bar" }, site), el("div", { className: "bar" }, pass, el("button", { className: "main", textContent: "Enregistrer" })));
+    form.onsubmit = async e => {
+      e.preventDefault(); if (!site.value.trim() || !pass.value) return;
+      all.unshift({ site: site.value.trim(), pass: pass.value });
+      await store(all); site.value = pass.value = ""; paint();
+    };
+    box.replaceChildren(form, title("Enregistrés"), list, el("div", { className: "bar" }, button("Verrouiller", () => { vaultKey = null; locked(); })));
+    paint();
+  };
+  vaultKey ? unlocked() : locked();
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && vaultKey) { vaultKey = null; open("Coffre"); } });
+
+const pages = { Scanner: scanner, Coffre: vault, Outils: tools, Carnet: notes, Guide: guide };
 function open(name) {
   main.replaceChildren(); pages[name]();
   [...nav.children].forEach(b => b.className = b.textContent === name ? "on" : "");
