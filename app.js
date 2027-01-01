@@ -57,7 +57,26 @@ function scanner() {
     title("Historique"), history);
 }
 
+// Seuls les 5 premiers caractères de l'empreinte SHA-1 sont envoyés
+async function leaked(password, out) {
+  out.textContent = "Vérification...";
+  try {
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(password)))].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const r = await fetch("https://api.pwnedpasswords.com/range/" + hash.slice(0, 5));
+    if (!r.ok) throw 0;
+    const line = (await r.text()).split("\n").find(l => l.startsWith(hash.slice(5)));
+    const count = line ? Number(line.split(":")[1]) : 0;
+    show(out, { bad: count > 0, text: count ? `Trouvé ${count} fois dans des fuites. Change-le.` : "Absent des fuites connues (pas une garantie)." });
+  } catch (_) { out.textContent = "Vérification impossible."; }
+}
+function cleanLink(v, out) {
+  const u = new URL(v);
+  [...u.searchParams.keys()].filter(k => /^(utm_|fbclid|gclid|igshid|igsh|mc_|si$)/i.test(k)).forEach(k => u.searchParams.delete(k));
+  out.textContent = u.href;
+}
 function tools() {
+  const leak = tool("Mot de passe à tester", "Vérifier", leaked);
+  leak.querySelector("input").type = "password";
   const qr = el("div", { className: "qr" }), pass = el("pre");
   let text = "";
   const download = button("Télécharger le PNG", () => {
@@ -70,7 +89,8 @@ function tools() {
   });
   download.hidden = true;
   const form = tool("Texte ou lien", "Créer", v => { text = v; qr.textContent = ""; new QRCode(qr, { text: v, width: 200, height: 200 }); download.hidden = false; });
-  main.append(title("Créer un QR code"), form, qr, download,
+  main.append(title("Mot de passe compromis ?"), leak, title("Retirer les traceurs d'un lien"), tool("https://", "Nettoyer", cleanLink),
+    title("Créer un QR code"), form, qr, download,
     title("Générer un mot de passe"),
     button("Nouveau", () => pass.textContent = Array.from({ length: 20 }, () => "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*"[rnd(64)]).join("")), pass,
     button("Enregistrer dans le coffre", () => { if (pass.textContent) { draft = pass.textContent; open("Coffre"); } }),
@@ -122,6 +142,35 @@ async function entries() {
   const v = JSON.parse(localStorage.getItem("tnl_vault"));
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(v.iv) }, vaultKey, bytes(v.data))));
 }
+// Code 2FA (TOTP, 30 secondes)
+async function totp(secret) {
+  const clean = secret.toUpperCase().replace(/[\s=-]/g, "");
+  if (!/^[A-Z2-7]{16,}$/.test(clean)) throw 0;
+  const bits = [...clean].map(c => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const raw = new Uint8Array(bits.match(/.{8}/g).map(b => parseInt(b, 2)));
+  const counter = new DataView(new ArrayBuffer(8)); counter.setUint32(4, Math.floor(Date.now() / 30000));
+  const key = await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const h = new DataView(await crypto.subtle.sign("HMAC", key, counter.buffer)), o = h.getUint8(19) & 15;
+  return String((h.getUint32(o) & 0x7fffffff) % 1000000).padStart(6, "0");
+}
+// Sauvegarde : le texte copié reste chiffré
+function backup() {
+  const area = el("textarea", { rows: 3, placeholder: "Colle ici une sauvegarde pour la restaurer" }), info = el("small");
+  const copy = button("Copier la sauvegarde", () => {
+    const saved = localStorage.getItem("tnl_vault"); if (!saved) return info.textContent = "Aucun coffre à sauvegarder.";
+    area.value = saved; area.select();
+    navigator.clipboard.writeText(saved).then(() => info.textContent = "Copiée. Garde-la en lieu sûr.", () => info.textContent = "Copie le texte à la main.");
+  });
+  const restore = button("Restaurer", () => {
+    try {
+      const v = JSON.parse(area.value);
+      if (![v.salt, v.iv, v.data].every(x => typeof x === "string" && atob(x))) throw 0;
+      if (localStorage.getItem("tnl_vault") && restore.textContent === "Restaurer") return restore.textContent = "Remplacer le coffre actuel ?";
+      localStorage.setItem("tnl_vault", JSON.stringify(v)); vaultKey = null; open("Coffre");
+    } catch (_) { info.textContent = "Sauvegarde invalide."; }
+  });
+  return el("div", {}, title("Sauvegarde"), area, el("div", { className: "bar" }, copy, restore), info);
+}
 function vault() {
   const box = el("div");
   main.append(title("Coffre (sur cet appareil)"), box);
@@ -141,11 +190,12 @@ function vault() {
         unlocked();
       } catch (_) { vaultKey = null; error.textContent = saved ? "Code incorrect." : "Impossible d'enregistrer sur cet appareil."; }
     };
-    box.replaceChildren(form);
+    box.replaceChildren(form, backup());
   };
   const unlocked = async () => {
     let all = await entries();
     const site = el("input", { placeholder: "Site ou application" }), pass = el("input", { placeholder: "Mot de passe", value: draft });
+    const otp = el("input", { placeholder: "Clé 2FA (facultatif)" });
     const list = el("div", { className: "list" });
     draft = "";
     const paint = () => list.replaceChildren(...all.map((item, i) => {
@@ -156,15 +206,32 @@ function vault() {
         if (remove.textContent !== "Sûr ?") return remove.textContent = "Sûr ?";
         all.splice(i, 1); await store(all); paint();
       });
-      return el("div", { className: "row" }, secret, el("div", { className: "bar" }, reveal, copy, remove));
+      const actions = el("div", { className: "bar" }, reveal, copy, remove);
+      if (item.otp) {
+        const code = button("2FA", async () => { code.textContent = `${await totp(item.otp)} (${30 - Math.floor(Date.now() / 1000) % 30}s)`; });
+        actions.prepend(code);
+      }
+      return el("div", { className: "row" }, secret, actions);
     }));
-    const form = el("form", {}, el("div", { className: "bar" }, site), el("div", { className: "bar" }, pass, el("button", { className: "main", textContent: "Enregistrer" })));
+    const form = el("form", {}, el("div", { className: "bar" }, site), el("div", { className: "bar" }, pass, el("button", { className: "main", textContent: "Enregistrer" })), el("div", { className: "bar" }, otp));
+    const error = el("small"); form.append(error);
     form.onsubmit = async e => {
       e.preventDefault(); if (!site.value.trim() || !pass.value) return;
-      all.unshift({ site: site.value.trim(), pass: pass.value });
+      if (otp.value.trim()) { try { await totp(otp.value); } catch (_) { return error.textContent = "Clé 2FA invalide."; } }
+      error.textContent = "";
+      all.unshift({ site: site.value.trim(), pass: pass.value, otp: otp.value.trim() }); otp.value = "";
       await store(all); site.value = pass.value = ""; paint();
     };
-    box.replaceChildren(form, title("Enregistrés"), list, el("div", { className: "bar" }, button("Verrouiller", () => { vaultKey = null; locked(); })));
+    const next = tool("Nouveau code maître", "Changer", async (v, o) => {
+      if (v.length < 8) return o.textContent = "8 caractères minimum.";
+      const oldKey = vaultKey, oldSalt = vaultSalt;
+      try {
+        vaultSalt = crypto.getRandomValues(new Uint8Array(16)); vaultKey = await derive(v, vaultSalt); await store(all);
+        o.textContent = "Code changé. Refais une sauvegarde."; next.querySelector("input").value = "";
+      } catch (_) { vaultKey = oldKey; vaultSalt = oldSalt; o.textContent = "Échec, ancien code conservé."; }
+    });
+    next.querySelector("input").type = "password";
+    box.replaceChildren(form, title("Enregistrés"), list, el("div", { className: "bar" }, button("Verrouiller", () => { vaultKey = null; locked(); })), title("Changer le code maître"), next, backup());
     paint();
   };
   vaultKey ? unlocked() : locked();
