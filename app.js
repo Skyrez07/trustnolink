@@ -246,3 +246,22 @@ function open(name) {
 }
 nav.append(...Object.keys(pages).map(n => button(n, () => open(n))));
 open(location.hash.startsWith("#dl=") ? "Outils" : "Scanner");
+
+// Signalement : la mini app prépare la commande, l'utilisateur l'envoie au bot
+function toBot(text) {
+  const url = "https://t.me/TrustNoLinkBot?text=" + encodeURIComponent(text);
+  if (tg?.initData) { tg.openTelegramLink(url); tg.close(); }
+  else location.href = url;
+}
+const plainScanner = pages.Scanner;
+pages.Scanner = () => {
+  plainScanner();
+  main.append(title("Signaler un piège"),
+    tool("https://lien-suspect", "Signaler", (v, o) => {
+      if (!/^(https?:\/\/)?[^\s\/]+\.[^\s]+$/i.test(v)) return o.textContent = "Lien invalide.";
+      toBot("/signaler " + v);
+    }),
+    el("small", { textContent: "La commande s'écrit dans le chat : appuie sur envoyer." }),
+    title("Classement"), button("Voir le classement", () => toBot("/classement")));
+};
+open(location.hash.startsWith("#dl=") ? "Outils" : "Scanner");
