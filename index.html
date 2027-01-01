@@ -4,78 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TrustNoLink</title>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=93">
-<script src="https://telegram.org/js/telegram-web-app.js?v=93"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=100">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 </head>
 <body>
-
-<div id="boot"><div class="folder"><span class="stamp">Confidentiel</span><img src="cat.jpg" alt=""><h1>Trust No Link.<br>Trust The Cat.</h1><pre id="log"></pre><div class="bar"><i></i></div></div></div>
-<main>
-  <section class="view" id="home">
-  <header class="hero">
-    <div class="ring"><img src="cat.jpg" alt="chat" id="mascot"></div>
-    <div><h1>Trust No Link.<br>Trust The Cat.<span>_</span></h1><p id="welcome"></p><p id="quote">Touche le chat pour un fun fact</p></div>
-  </header>
-    <div id="board"><div id="files"></div><div id="detective"></div></div>
-    <article id="fiche" aria-live="polite"></article>
-    <div class="stats">
-      <div><b id="sNotes">0</b><small>notes</small></div>
-      <div><b id="sTasks">0</b><small>à faire</small></div>
-      <div><b id="sBest">0</b><small>record</small></div>
-    </div>
-    <h3>Scanner un lien</h3>
-    <form id="scan" class="row"><input id="link" placeholder="Colle un lien suspect"><button class="primary">Scanner</button></form>
-    <div id="verdict" class="box" hidden></div>
-    <h3>Couleurs</h3>
-    <div id="themes" class="row"></div>
-  </section>
-  <section class="view" id="toolsView" hidden>
-    <h2>Outils</h2>
-    <input id="search" type="search" placeholder="Rechercher un outil">
-    <nav id="tabs"></nav>
-    <div id="grid"></div>
-  </section>
-  <section class="view" id="memo" hidden>
-    <h2>Mon carnet</h2>
-    <form id="add" class="row"><input id="text" placeholder="Écrire ici" maxlength="300"><select id="kind"><option value="task">Tâche</option><option value="note">Note</option></select><button class="primary">+</button></form>
-    <p>Enregistré sur ce téléphone uniquement, séparé des notes du bot.</p>
-    <div id="items"></div>
-  </section>
-  <section class="view" id="game" hidden>
-    <h2>Attrape le chat</h2>
-    <div class="hud"><span>Score <b id="pts">0</b></span><span id="combo">Combo x1</span><span><b id="secs">30</b> s</span></div>
-    <div class="time"><i id="timebar"></i></div>
-    <div id="arena">
-      <span class="sun"></span><span class="cloud c1"></span><span class="cloud c2"></span>
-      <div id="order">Tape, caresse, maintiens !</div>
-      <img id="prey" src="cat.jpg" alt="Le chat à attraper" draggable="false" hidden>
-      <button id="start" class="primary">Jouer</button>
-    </div>
-    <p id="score">Fais le geste demandé avec ton doigt avant que le temps soit écoulé.</p>
-  </section>
-  <section class="view" id="case" hidden>
-    <h2>L'affaire Delorme</h2>
-    <nav id="caseTabs" class="row"></nav>
-    <article id="sheet"></article>
-    <div id="choices"></div>
-    <p id="clues"></p>
-  </section>
-</main>
-<nav id="dock"></nav>
-<div id="modal" hidden>
-  <div class="sheet">
-    <button id="close" aria-label="Fermer">&times;</button>
-    <button id="fav" class="ghost"></button><h2 id="name"></h2><p id="desc"></p>
-    <input id="field" autocomplete="off">
-    <button id="run" class="primary"></button>
-    <div id="out"></div>
-    <button id="copy" class="ghost">Copier</button>
-    <button id="dl" class="primary" hidden>Télécharger l'image</button>
-  </div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="app.js?v=93"></script>
+<header><img src="cat.jpg" alt=""><div><b>TrustNoLink</b><small>Trust No Link. Trust The Cat.</small></div></header>
+<nav></nav>
+<main></main>
+<script src="app.js?v=100"></script>
 </body>
 </html>
