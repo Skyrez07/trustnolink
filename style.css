@@ -26,3 +26,15 @@ pre:empty{display:none}pre.ok{border-left-color:var(--ok)}pre.bad{border-left-co
 details{background:var(--panel)}summary{padding:12px 14px;cursor:pointer}
 details p{margin:0;padding:0 14px 14px;color:var(--muted)}
 main{animation:in .18s ease-out}@keyframes in{from{opacity:0}}
+
+/* Changement d'onglet : la page descend */
+body{overflow-x:hidden}
+nav{z-index:2}
+main{animation:drop .42s cubic-bezier(.2,.8,.2,1) both}
+main>*{animation:drop-item .38s ease-out both}
+main>:nth-child(2){animation-delay:.04s}main>:nth-child(3){animation-delay:.08s}
+main>:nth-child(4){animation-delay:.12s}main>:nth-child(5){animation-delay:.16s}
+main>:nth-child(n+6){animation-delay:.2s}
+@keyframes drop{from{opacity:0;transform:translateY(-48px)}}
+@keyframes drop-item{from{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){main,main>*{animation:none}}
