@@ -38,3 +38,4 @@ main>:nth-child(n+6){animation-delay:.2s}
 @keyframes drop{from{opacity:0;transform:translateY(-48px)}}
 @keyframes drop-item{from{opacity:0;transform:translateY(-14px)}}
 @media(prefers-reduced-motion:reduce){main,main>*{animation:none}}
+.board{display:block;width:100%;border:1px solid var(--line);border-radius:10px}

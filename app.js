@@ -253,6 +253,17 @@ function toBot(text) {
   if (tg?.initData) { tg.openTelegramLink(url); tg.close(); }
   else location.href = url;
 }
+const RANK_URL = "https://znu9ql9znn.apps.bot-hosting.cloud";
+// Image générée par le bot, rechargée toutes les 20 secondes
+function ranking() {
+  const img = el("img", { alt: "Classement des signalements", className: "board" });
+  const info = el("small"), refresh = () => img.src = RANK_URL + "/classement.svg?t=" + Date.now();
+  img.onload = () => { img.hidden = false; info.textContent = "Mis à jour automatiquement."; };
+  img.onerror = () => { img.hidden = true; info.textContent = "Classement indisponible pour le moment."; };
+  refresh();
+  const timer = setInterval(() => img.isConnected ? refresh() : clearInterval(timer), 20000);
+  return el("div", {}, img, info);
+}
 const plainScanner = pages.Scanner;
 pages.Scanner = () => {
   plainScanner();
@@ -262,6 +273,6 @@ pages.Scanner = () => {
       toBot("/signaler " + v);
     }),
     el("small", { textContent: "La commande s'écrit dans le chat : appuie sur envoyer." }),
-    title("Classement"), button("Voir le classement", () => toBot("/classement")));
+    title("Classement"), ranking());
 };
 open(location.hash.startsWith("#dl=") ? "Outils" : "Scanner");
