@@ -40,3 +40,9 @@ main>:nth-child(n+6){animation-delay:.2s}
 @media(prefers-reduced-motion:reduce){main,main>*{animation:none}}
 .board{display:block;width:100%;border:1px solid var(--line);border-radius:10px}
 nav{overflow-x:auto}.list .row{flex-wrap:wrap}
+
+#boot{position:fixed;inset:0;z-index:20;margin:0;padding:calc(48px + env(safe-area-inset-top)) 22px;border:0;border-radius:0;background:#0f1012;color:#4cc38a;font-size:13px;line-height:2;transition:opacity .35s,visibility .35s}
+#boot.done{opacity:0;visibility:hidden}
+header small{font-family:"JetBrains Mono",monospace}
+.cursor{display:inline-block;width:.55em;height:1.05em;margin-left:3px;vertical-align:text-bottom;background:#4cc38a;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}

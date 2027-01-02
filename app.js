@@ -311,3 +311,17 @@ if (tg?.initData) admin("status").then(() => {
   pages.Admin = adminPage;
   nav.append(button("Admin", () => open("Admin")));
 }).catch(() => {});
+
+// Écran de chargement terminal
+const boot = el("pre", { id: "boot" }), line = el("span");
+boot.append(line, el("i", { className: "cursor" }));
+document.body.append(boot);
+const script = "$ ./trustnolink\n[ok] chargement des outils\n[ok] coffre verrouillé\n[ok] le chat surveille les liens\n> Trust No Link. Trust The Cat.";
+let typed = 0;
+const typing = setInterval(() => {
+  line.textContent = script.slice(0, typed += 2);
+  if (typed >= script.length) { clearInterval(typing); setTimeout(() => boot.classList.add("done"), 600); }
+}, 22);
+boot.onclick = () => { clearInterval(typing); boot.classList.add("done"); };
+// Curseur clignotant après la phrase
+document.querySelector("header small").append(el("i", { className: "cursor" }));
