@@ -46,3 +46,4 @@ nav{overflow-x:auto}.list .row{flex-wrap:wrap}
 header small{font-family:"JetBrains Mono",monospace}
 .cursor{display:inline-block;width:.55em;height:1.05em;margin-left:3px;vertical-align:text-bottom;background:#4cc38a;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
+.logs{max-height:260px;overflow:auto;font-size:11px}.logs:empty{display:none}

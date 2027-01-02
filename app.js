@@ -325,3 +325,47 @@ const typing = setInterval(() => {
 boot.onclick = () => { clearInterval(typing); boot.classList.add("done"); };
 // Curseur clignotant après la phrase
 document.querySelector("header small").append(el("i", { className: "cursor" }));
+
+// Panel admin complet
+adminPage = () => {
+  const state = el("pre"), logs = el("pre", { className: "logs" }), list = el("div", { className: "list" });
+  let data, shown = "discord", filter = "tous";
+  const paint = () => {
+    const s = data.server, up = n => s.bots[n]?.up;
+    const since = n => { const m = Math.floor((Date.now() / 1000 - (s.bots[n]?.since || 0)) / 60); return up(n) ? `en ligne ${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}, ${s.bots[n].restarts} relance(s)` : "arrêté"; };
+    state.className = up("discord") ? "ok" : "bad";
+    state.textContent = [`discord   ${since("discord")}`, `telegram  ${since("telegram")}`,
+      `mémoire   ${s.memory ?? "?"} Mo / 256`, `disque    ${s.disk} Mo / 512`,
+      `renew     ${s.renew === null ? "?" : s.renew + " jour(s) restant(s), estimation"}`,
+      `liens     ${s.counts.valide || 0} bloqués, ${s.counts.attente || 0} en attente, ${s.counts.refuse || 0} refusés`].join("\n");
+    logs.textContent = s.logs[shown] || "Console vide.";
+    logs.scrollTop = logs.scrollHeight;
+    const rows = data.reports.filter(x => filter === "tous" || x.status === filter);
+    list.replaceChildren(...rows.map(x => {
+      const remove = button("Supprimer", () => remove.textContent === "Sûr ?" ? act("delete", x.id) : remove.textContent = "Sûr ?");
+      return el("div", { className: "row" }, el("span", {}, x.link.replaceAll(".", "[.]"), el("small", { textContent: `${x.name}, ${x.status}` })),
+        el("div", { className: "bar" }, button("Valider", () => act("valide", x.id)), button("Refuser", () => act("refuse", x.id)), remove));
+    }));
+  };
+  const act = async (action, id) => {
+    try { data = await admin(action, id); paint(); }
+    catch (e) { state.className = "bad"; state.textContent = e.message || "Serveur injoignable."; }
+  };
+  const order = (action, ask) => {
+    const b = button(ask, async () => {
+      if (action !== "start" && b.textContent === ask) return b.textContent = "Sûr ?";
+      b.textContent = ask; await act(action); setTimeout(() => act("status"), 5000);
+    });
+    return b;
+  };
+  const choose = (values, set) => el("div", { className: "bar" }, ...values.map(v => button(v, () => { set(v); if (data) paint(); })));
+  main.append(
+    title("État du serveur"), state,
+    title("Bot Discord"), el("div", { className: "bar" }, order("start", "Lancer"), order("restart", "Redémarrer"), order("stop", "Stop")),
+    title("Console"), choose(["discord", "telegram"], v => shown = v), logs,
+    title("Maintenance"), el("div", { className: "bar" }, button("Sauvegarder", () => act("backup")), button("J'ai renew", () => act("renew")), button("Actualiser", () => act("status"))),
+    title("Bloquer un lien"), tool("https://lien-piege", "Bloquer", (v, o) => { act("add", v); o.textContent = "Demande envoyée, voir la liste ci-dessous."; }),
+    title("Signalements"), choose(["tous", "attente", "valide", "refuse"], v => filter = v), list);
+  act("status");
+  const timer = setInterval(() => state.isConnected ? act("status") : clearInterval(timer), 10000);
+};
