@@ -326,46 +326,69 @@ boot.onclick = () => { clearInterval(typing); boot.classList.add("done"); };
 // Curseur clignotant après la phrase
 document.querySelector("header small").append(el("i", { className: "cursor" }));
 
-// Panel admin complet
+// Panel admin
 adminPage = () => {
-  const state = el("pre"), logs = el("pre", { className: "logs" }), list = el("div", { className: "list" });
-  let data, shown = "discord", filter = "tous";
+  const root = el("div", { className: "adm" }), note = el("pre"), bots = el("div", { className: "cards" });
+  const gauges = el("div", { className: "box" }), logs = el("pre", { className: "term" }), list = el("div", { className: "list" });
+  let data, shown = "discord", filter = "attente";
+  const names = { attente: "En attente", valide: "Bloqués", refuse: "Refusés" };
   const paint = () => {
-    const s = data.server, up = n => s.bots[n]?.up;
-    const since = n => { const m = Math.floor((Date.now() / 1000 - (s.bots[n]?.since || 0)) / 60); return up(n) ? `en ligne ${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}, ${s.bots[n].restarts} relance(s)` : "arrêté"; };
-    state.className = up("discord") ? "ok" : "bad";
-    state.textContent = [`discord   ${since("discord")}`, `telegram  ${since("telegram")}`,
-      `mémoire   ${s.memory ?? "?"} Mo / 256`, `disque    ${s.disk} Mo / 512`,
-      `renew     ${s.renew === null ? "?" : s.renew + " jour(s) restant(s), estimation"}`,
-      `liens     ${s.counts.valide || 0} bloqués, ${s.counts.attente || 0} en attente, ${s.counts.refuse || 0} refusés`].join("\n");
+    const s = data.server;
+    bots.replaceChildren(...["discord", "telegram"].map(n => {
+      const b = s.bots[n], m = Math.floor((Date.now() / 1000 - (b?.since || 0)) / 60);
+      return el("div", { className: "box bot " + (b?.up ? "up" : "down") },
+        el("b", { textContent: n === "discord" ? "Discord" : "Telegram" }),
+        el("span", { textContent: b?.up ? "En ligne" : "Arrêté" }),
+        el("small", { textContent: b?.up ? `${Math.floor(m / 60)} h ${m % 60} min · ${b.restarts} relance(s)` : "hors service" }));
+    }));
+    gauges.replaceChildren(...[["Mémoire", s.memory, 256, "Mo"], ["Disque", s.disk, 512, "Mo"], ["Renew (estimation)", s.renew, 4, "j"]].map(([label, value, max, unit]) => {
+      const ratio = value == null ? 0 : Math.max(0, Math.min(1, value / max));
+      const low = unit === "j" ? ratio < 0.25 : ratio > 0.85;
+      const bar = el("i"); bar.style.width = ratio * 100 + "%";
+      return el("div", { className: "gauge" + (low ? " warn" : "") },
+        el("div", {}, el("span", { textContent: label }), el("span", { textContent: value == null ? "?" : `${value} / ${max} ${unit}` })),
+        el("div", { className: "track" }, bar));
+    }));
     logs.textContent = s.logs[shown] || "Console vide.";
     logs.scrollTop = logs.scrollHeight;
-    const rows = data.reports.filter(x => filter === "tous" || x.status === filter);
-    list.replaceChildren(...rows.map(x => {
-      const remove = button("Supprimer", () => remove.textContent === "Sûr ?" ? act("delete", x.id) : remove.textContent = "Sûr ?");
-      return el("div", { className: "row" }, el("span", {}, x.link.replaceAll(".", "[.]"), el("small", { textContent: `${x.name}, ${x.status}` })),
-        el("div", { className: "bar" }, button("Valider", () => act("valide", x.id)), button("Refuser", () => act("refuse", x.id)), remove));
-    }));
+    const rows = data.reports.filter(x => x.status === filter);
+    list.replaceChildren(...(rows.length ? rows.map(x => {
+      const remove = button("Supprimer", () => remove.textContent === "Sûr ?" ? act("delete", x.id) : remove.textContent = "Sûr ?", "danger");
+      const actions = el("div", { className: "bar" });
+      if (x.status !== "valide") actions.append(button("Bloquer", () => act("valide", x.id)));
+      if (x.status !== "refuse") actions.append(button("Refuser", () => act("refuse", x.id)));
+      actions.append(remove);
+      return el("div", { className: "report" }, el("code", { textContent: x.link.replaceAll(".", "[.]") }), el("small", { textContent: "par " + x.name }), actions);
+    }) : [el("div", { className: "empty", textContent: "Rien ici." })]));
   };
   const act = async (action, id) => {
-    try { data = await admin(action, id); paint(); }
-    catch (e) { state.className = "bad"; state.textContent = e.message || "Serveur injoignable."; }
+    try { data = await admin(action, id); note.textContent = ""; paint(); }
+    catch (e) { note.className = "bad"; note.textContent = e.message || "Serveur injoignable."; }
   };
-  const order = (action, ask) => {
-    const b = button(ask, async () => {
-      if (action !== "start" && b.textContent === ask) return b.textContent = "Sûr ?";
-      b.textContent = ask; await act(action); setTimeout(() => act("status"), 5000);
-    });
+  const order = (action, label, className = "") => {
+    let timer;
+    const b = button(label, async () => {
+      if (action !== "start" && b.textContent === label) { timer = setTimeout(() => b.textContent = label, 3000); return b.textContent = "Confirmer"; }
+      clearTimeout(timer); b.textContent = label; await act(action); setTimeout(() => act("status"), 5000);
+    }, className);
     return b;
   };
-  const choose = (values, set) => el("div", { className: "bar" }, ...values.map(v => button(v, () => { set(v); if (data) paint(); })));
-  main.append(
-    title("État du serveur"), state,
-    title("Bot Discord"), el("div", { className: "bar" }, order("start", "Lancer"), order("restart", "Redémarrer"), order("stop", "Stop")),
-    title("Console"), choose(["discord", "telegram"], v => shown = v), logs,
-    title("Maintenance"), el("div", { className: "bar" }, button("Sauvegarder", () => act("backup")), button("J'ai renew", () => act("renew")), button("Actualiser", () => act("status"))),
-    title("Bloquer un lien"), tool("https://lien-piege", "Bloquer", (v, o) => { act("add", v); o.textContent = "Demande envoyée, voir la liste ci-dessous."; }),
-    title("Signalements"), choose(["tous", "attente", "valide", "refuse"], v => filter = v), list);
+  const segment = (values, current, set) => {
+    const box = el("div", { className: "seg" });
+    box.append(...values.map(([v, label]) => {
+      const b = button(label, () => { set(v); [...box.children].forEach(x => x.className = x === b ? "on" : ""); if (data) paint(); }, v === current ? "on" : "");
+      return b;
+    }));
+    return box;
+  };
+  root.append(note, bots,
+    title("Contrôle du bot Discord"), el("div", { className: "three" }, order("start", "Lancer", "main"), order("restart", "Redémarrer"), order("stop", "Stop", "danger")),
+    title("Ressources"), gauges,
+    title("Console"), segment([["discord", "Discord"], ["telegram", "Telegram"]], shown, v => shown = v), logs,
+    title("Maintenance"), el("div", { className: "three" }, button("Sauvegarder", () => act("backup")), button("J'ai renew", () => act("renew")), button("Actualiser", () => act("status"))),
+    title("Bloquer un lien"), tool("https://lien-piege", "Bloquer", v => act("add", v)),
+    title("Signalements"), segment(Object.entries(names), filter, v => filter = v), list);
+  main.append(root);
   act("status");
-  const timer = setInterval(() => state.isConnected ? act("status") : clearInterval(timer), 10000);
+  const timer = setInterval(() => root.isConnected ? act("status") : clearInterval(timer), 10000);
 };

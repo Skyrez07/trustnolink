@@ -46,4 +46,26 @@ nav{overflow-x:auto}.list .row{flex-wrap:wrap}
 header small{font-family:"JetBrains Mono",monospace}
 .cursor{display:inline-block;width:.55em;height:1.05em;margin-left:3px;vertical-align:text-bottom;background:#4cc38a;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.logs{max-height:260px;overflow:auto;font-size:11px}.logs:empty{display:none}
+
+
+/* Admin */
+.adm{padding-top:16px}.adm h2{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.bot b{display:flex;justify-content:space-between;align-items:center;font-weight:500;color:var(--muted)}
+.bot b::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.bot span{display:block;font-size:20px;font-weight:600;margin-top:6px}
+.bot.up b::after{background:var(--ok);box-shadow:0 0 0 4px #4cc38a26}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three button{padding:11px 4px;font-size:13px}
+.danger{color:var(--bad)}
+.gauge+.gauge{margin-top:14px}.gauge>div:first-child{display:flex;justify-content:space-between;font-size:12px}
+.gauge span:first-child{color:var(--muted)}.gauge span+span{font-family:"JetBrains Mono",monospace}
+.track{height:5px;margin-top:6px;background:var(--line);border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--text);transition:width .4s}.warn .track i{background:var(--bad)}
+.seg{display:flex;padding:3px;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.seg button{flex:1;border:0;background:none;padding:6px;font-size:12px;color:var(--muted)}.seg button.on{background:var(--line);color:var(--text)}
+.adm pre.term{height:240px;overflow:auto;margin:0;background:#0a0b0c;border-left-width:1px;border-radius:10px;font-size:10.5px;line-height:1.6}
+.report{padding:12px 14px;background:var(--panel)}.report+.report{border-top:1px solid var(--line)}
+.report code{display:block;font:12px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.report .bar button{padding:6px 10px;font-size:12px}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--panel)}
