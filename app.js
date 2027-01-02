@@ -392,3 +392,58 @@ adminPage = () => {
   act("status");
   const timer = setInterval(() => root.isConnected ? act("status") : clearInterval(timer), 10000);
 };
+
+// Admin : cogs, mise à jour, pannes, annonce, utilisateurs bloqués
+let extras = () => {};
+const plainAdmin = admin;
+admin = async (action, id) => { const d = await plainAdmin(action, id); extras(d); return d; };
+const plainAdminPage = adminPage;
+adminPage = () => {
+  plainAdminPage();
+  const root = main.querySelector(".adm");
+  const cogs = el("div", { className: "chips" }), crashes = el("div", { className: "list" }), people = el("div", { className: "list" });
+  const info = el("pre"), file = el("input", { type: "file", accept: ".zip" });
+  const say = (text, bad) => { info.textContent = text; info.className = bad ? "bad" : "ok"; };
+  const run = (action, id) => admin(action, id).catch(e => say(e.message || "Serveur injoignable.", true));
+  const confirmed = (label, fn, className = "") => {
+    const b = button(label, () => {
+      if (b.textContent === label) { b.textContent = "Confirmer"; return setTimeout(() => b.textContent = label, 3000); }
+      b.textContent = label; fn();
+    }, className);
+    return b;
+  };
+  const send = confirmed("Installer et redémarrer", async () => {
+    const zip = file.files[0];
+    if (!zip) return say("Choisis un zip.", true);
+    say("Envoi...");
+    try {
+      const r = await fetch(RANK_URL + "/upload", { method: "POST", body: new Blob([tg.initData + "\n", zip], { type: "text/plain" }) });
+      const d = await r.json();
+      say(r.ok ? `${d.count} fichier(s) installés. Surveille la console.` : d.error, !r.ok);
+    } catch (_) { say("Envoi impossible.", true); }
+  }, "main");
+  const back = confirmed("Revenir en arrière", () => run("rollback"), "danger");
+  const message = el("textarea", { rows: 3, maxLength: 1000, placeholder: "Message à tous les utilisateurs" });
+  const count = el("small");
+  const announce = confirmed("Envoyer l'annonce", async () => {
+    if (!message.value.trim()) return;
+    const d = await run("announce", message.value);
+    if (d) { count.textContent = `Envoi à ${d.sent} personne(s).`; message.value = ""; }
+  });
+  const empty = t => el("div", { className: "empty", textContent: t });
+  extras = d => {
+    cogs.replaceChildren(...(d.cogs?.length ? d.cogs.filter(c => c !== "cogs.panel_bridge").map(c =>
+      button(c.replace("cogs.", ""), () => { run("reload", c); say(`Rechargement demandé : ${c}. Voir la console.`); })) : [el("small", { textContent: "Installe panel_bridge.py pour voir les cogs." })]));
+    crashes.replaceChildren(...(d.crashes?.length ? d.crashes.map(x => el("details", {}, el("summary", { textContent: `${x.date} · ${x.bot} · code ${x.code}` }), el("p", { className: "trace", textContent: x.log }))) : [empty("Aucune panne enregistrée.")]));
+    const blocked = new Set((d.blocked || []).map(x => x.id));
+    const rows = [...(d.blocked || []), ...(d.authors || []).filter(x => !blocked.has(x.id))];
+    people.replaceChildren(...(rows.length ? rows.map(x => el("div", { className: "row" }, el("span", { textContent: x.name }),
+      blocked.has(x.id) ? button("Débloquer", () => run("unblock", x.id)) : confirmed("Bloquer", () => run("block", x.id), "danger"))) : [empty("Personne pour le moment.")]));
+    back.hidden = !d.rollback;
+  };
+  root.append(title("Cogs, touche pour recharger"), cogs,
+    title("Mettre à jour le bot Discord (zip)"), file, el("div", { className: "bar" }, send, back), info,
+    title("Historique des pannes"), crashes,
+    title("Annonce"), message, el("div", { className: "bar" }, announce), count,
+    title("Auteurs de signalements"), people);
+};

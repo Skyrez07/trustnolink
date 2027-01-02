@@ -69,3 +69,4 @@ header small{font-family:"JetBrains Mono",monospace}
 .report code{display:block;font:12px "JetBrains Mono",monospace;overflow-wrap:anywhere}
 .report .bar button{padding:6px 10px;font-size:12px}
 .empty{padding:22px;text-align:center;color:var(--muted);background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:6px 10px;font:12px "JetBrains Mono",monospace}.trace{white-space:pre-wrap;font:11px "JetBrains Mono",monospace}button[hidden]{display:none}
