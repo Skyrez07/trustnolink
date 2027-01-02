@@ -103,3 +103,36 @@ header small{font-family:"JetBrains Mono",monospace}
 .drop span{font:600 11px "JetBrains Mono",monospace;padding:12px 8px;border-radius:10px;background:var(--line)}
 .drop b{display:block;font-weight:500;overflow-wrap:anywhere}
 .panel .card button.drop.ready{border:1px solid var(--ok)}.ready span{background:var(--ok);color:var(--bg)}
+
+/* Toute l'application : arrondis et mouvements */
+body{overflow-x:hidden}
+header{animation:drop .5s both}header img{width:46px;height:46px;border-radius:16px;transition:transform .3s cubic-bezier(.3,2,.5,1)}header img:active{transform:rotate(-10deg) scale(1.15)}
+nav{top:6px;gap:2px;padding:4px;border:1px solid var(--line);border-radius:99px;background:var(--panel);scrollbar-width:none}
+nav button{position:relative;z-index:1;flex:1 0 auto;border:0;border-radius:99px;padding:8px 13px;transition:color .25s}
+nav button.on{color:var(--bg)}nav button:active{background:none}
+nav>i{position:absolute;left:0;top:4px;bottom:4px;border-radius:99px;background:var(--text);transition:transform .38s cubic-bezier(.3,1.4,.5,1),width .38s}
+main{animation:none;padding-top:14px;min-height:65vh}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.sec:nth-child(2){animation-delay:.06s}.sec:nth-child(3){animation-delay:.12s}.sec:nth-child(n+4){animation-delay:.18s}
+.sec>h2{margin:0 0 10px;font-size:13px;color:var(--text)}
+.sec input,.sec textarea,.sec>button,.sec .bar button:not(.main){background:var(--bg)}
+input,textarea,button{border-radius:14px}
+button{transition:transform .18s cubic-bezier(.3,2,.5,1),background .2s,border-color .2s}button:active{transform:scale(.94)}
+.list,pre{border-radius:16px}.sec pre{background:var(--bg)}.sec .list .row{background:var(--bg)}
+.list>*{animation:rise .3s both}
+details[open] p{animation:rise .3s}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){.sec,.list>*,header{animation:none}nav>i{transition:none}}
+
+/* Rubriques repliables et rendu plus calme */
+header{justify-content:center;flex-direction:column;text-align:center;gap:8px;padding:22px 0 16px}
+header img{width:64px;height:64px;border-radius:22px}header b{font-size:18px}
+.sec{border-color:transparent;padding:18px}
+.sec.acc{padding:0;margin-bottom:8px;overflow:hidden;transition:border-color .25s}
+.sec.acc.open{border-color:var(--line)}
+.sec .fold-head{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;padding:16px 18px;border:0;background:none;border-radius:0;font-weight:500}
+.sec .fold-head:active{transform:none;background:var(--line)}
+.fold-head b{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);rotate:45deg;transition:rotate .3s}
+.open .fold-head b{rotate:225deg}
+.acc>.body{display:none;padding:0 18px 18px}.acc.open>.body{display:block;animation:rise .3s ease-out}
+.acc .bar{margin-top:0}

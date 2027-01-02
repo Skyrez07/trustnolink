@@ -519,3 +519,70 @@ adminPage = () => {
   root.addEventListener("touchcancel", release);
   mark();
 };
+
+// Chaque rubrique devient une carte, la pastille glisse sous l'onglet actif
+const pill = el("i", { className: "pill" });
+nav.prepend(pill);
+const movePill = () => {
+  const on = nav.querySelector("button.on"); if (!on) return;
+  pill.style.width = on.offsetWidth + "px"; pill.style.transform = `translateX(${on.offsetLeft}px)`;
+  nav.scrollTo({ left: on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2, behavior: "smooth" });
+};
+const plainOpen = open;
+open = name => {
+  plainOpen(name);
+  let card;
+  [...main.children].forEach(node => {
+    if (node.tagName === "H2") { card = el("section", { className: "sec" }); node.before(card); }
+    card?.append(node);
+  });
+  movePill();
+  tg?.HapticFeedback?.selectionChanged();
+};
+// pages[...] contient la liste des onglets ; on glisse de l'un à l'autre avec le doigt
+let start = null;
+main.addEventListener("touchstart", e => {
+  start = e.target.closest("input, textarea, pre, .adm") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+main.addEventListener("touchend", e => {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+  start = null;
+  if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const tabs = [...nav.querySelectorAll("button")], to = tabs.findIndex(b => b.className === "on") + (dx < 0 ? 1 : -1);
+  if (!tabs[to]) return;
+  open(tabs[to].textContent);
+  main.animate([{ transform: `translateX(${dx < 0 ? 60 : -60}px) scale(.96)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+}, { passive: true });
+new MutationObserver(movePill).observe(nav, { childList: true });
+open(nav.querySelector("button.on")?.textContent || "Scanner");
+document.fonts?.ready.then(movePill);
+
+// Une seule rubrique ouverte à la fois, avec une ligne d'explication
+const hints = {
+  "Vérifier un lien": "Avant de cliquer", "QR code reçu": "Lire une photo", "Historique": "Dernières analyses",
+  "Signaler un piège": "Protéger les autres", "Classement": "Top signaleurs",
+  "Mot de passe compromis ?": "Chercher dans les fuites", "Retirer les traceurs d'un lien": "Partager proprement",
+  "Créer un QR code": "Texte ou lien", "Générer un mot de passe": "20 caractères", "Encoder en Base64": "Texte vers Base64", "Décoder du Base64": "Base64 vers texte"
+};
+const groupedOpen = open;
+open = name => {
+  groupedOpen(name);
+  if (name !== "Scanner" && name !== "Outils") return;
+  const cards = [...main.querySelectorAll(":scope > .sec")];
+  cards.forEach(card => {
+    const head = card.querySelector(":scope > h2"), body = el("div", { className: "body" });
+    body.append(...[...card.children].filter(c => c !== head));
+    const label = head.textContent, toggle = button("", () => {
+      const show = !card.classList.contains("open");
+      cards.forEach(c => c.classList.remove("open"));
+      card.classList.toggle("open", show);
+      if (show) setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 120);
+    }, "fold-head");
+    toggle.append(el("span", {}, label, el("small", { textContent: hints[label] || "" })), el("b"));
+    head.replaceWith(toggle); card.append(body); card.classList.add("acc");
+  });
+  const target = name === "Scanner" ? cards[0] : location.hash.startsWith("#dl=") ? main.querySelector(".qr")?.closest(".sec") : null;
+  target?.classList.add("open");
+};
+open(nav.querySelector("button.on")?.textContent || "Scanner");
