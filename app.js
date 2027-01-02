@@ -276,3 +276,38 @@ pages.Scanner = () => {
     title("Classement"), ranking());
 };
 open(location.hash.startsWith("#dl=") ? "Outils" : "Scanner");
+
+// Panel admin : le serveur vérifie la signature Telegram à chaque demande
+async function admin(action, id) {
+  const r = await fetch(RANK_URL + "/admin", { method: "POST", body: JSON.stringify({ initData: tg?.initData, action, id }) });
+  const data = await r.json();
+  if (!r.ok || data.error) throw new Error(data.error);
+  return data;
+}
+function adminPage() {
+  const state = el("pre"), list = el("div", { className: "list" });
+  const act = async (action, id) => {
+    try {
+      const d = await admin(action, id);
+      state.className = d.discord ? "ok" : "bad";
+      state.textContent = `Bot Discord : ${d.discord ? "en ligne" : "arrêté"}${d.wanted === d.discord ? "" : " (changement en cours)"}`;
+      list.replaceChildren(...d.reports.map(x => {
+        const remove = button("Supprimer", () => remove.textContent === "Sûr ?" ? act("delete", x.id) : remove.textContent = "Sûr ?");
+        return el("div", { className: "row" },
+          el("span", {}, x.link.replaceAll(".", "[.]"), el("small", { textContent: `${x.name}, ${x.status}` })),
+          el("div", { className: "bar" }, button("Valider", () => act("valide", x.id)), button("Refuser", () => act("refuse", x.id)), remove));
+      }));
+    } catch (e) { state.className = "bad"; state.textContent = e.message || "Serveur injoignable."; }
+  };
+  const order = action => async () => { await act(action); setTimeout(() => act("status"), 5000); };
+  main.append(title("Bot Discord"), state,
+    el("div", { className: "bar" }, button("Lancer", order("start"), "main"), button("Redémarrer", order("restart")), button("Stop", order("stop"))),
+    title("Maintenance"), el("div", { className: "bar" }, button("Sauvegarder", order("backup")), button("Actualiser", () => act("status"))),
+    title("Signalements"), list);
+  act("status");
+}
+// L'onglet n'apparaît que si le serveur reconnaît le propriétaire
+if (tg?.initData) admin("status").then(() => {
+  pages.Admin = adminPage;
+  nav.append(button("Admin", () => open("Admin")));
+}).catch(() => {});
