@@ -357,10 +357,41 @@ adminPage = () => {
   const console_ = () => el("pre", { className: "term" });
 
   // Discord
-  const dState = status(), dLogs = console_(), cogs = div("list scroll"), crashes = div("list"), info = el("small");
+  const dState = status(), dLogs = console_(), cogs = div("categories"), crashes = div("list"), info = el("small");
   const find = el("input", { placeholder: "Chercher un cog" });
-  find.oninput = () => { search = find.value.toLowerCase(); if (data) paint(); };
-  const file = el("input", { type: "file", accept: ".zip" });
+  find.oninput = () => { search = find.value.toLowerCase(); if (data) drawCogs(); };
+  // Cogs rangés par catégorie, une seule ouverte à la fois
+  const groups = [["Modération", /mod|sanction|perm|acces|owner|lock/], ["Protection", /protec|secu|anti|backup/],
+    ["Tickets et votes", /ticket|vote|sondage|suggest/], ["Rôles et profil", /role|tag|name|profil|perso|statut|trophy/],
+    ["Salons et vocal", /salon|voc|annonce|media|embed|tos/], ["Fun et outils", /quiz|outil|ping|link|aide|prefix|stats/], ["Autres", /./]];
+  let openGroup = "";
+  const drawCogs = () => {
+    const all = (data.cogs || []).filter(c => c !== "cogs.panel_bridge").map(c => [c, c.replace("cogs.", "")]).sort((a, b) => a[1].localeCompare(b[1]));
+    const sorted = groups.map(([label]) => [label, []]);
+    all.filter(([, n]) => n.toLowerCase().includes(search)).forEach(cog => sorted[groups.findIndex(([, rule]) => rule.test(cog[1].toLowerCase()))][1].push(cog));
+    const shown = sorted.filter(([, list]) => list.length);
+    cogs.replaceChildren(...(shown.length ? shown.map(([label, list]) => {
+      const opened = search || openGroup === label;
+      const head = button("", () => { openGroup = openGroup === label ? "" : label; drawCogs(); }, "group" + (opened ? " open" : ""));
+      head.append(el("span", { textContent: label }), el("small", { textContent: list.length }));
+      const chips = div("tiles", ...list.map(([c, n]) => button(n, async e => {
+        const tile = e.currentTarget; tile.classList.add("spin");
+        if (await act("reload", c)) say(`Rechargement de ${n} demandé.`);
+      })));
+      chips.hidden = !opened;
+      return div("category", head, chips);
+    }) : [empty(all.length ? "Aucun résultat." : "Aucun cog.")]));
+  };
+  const file = el("input", { type: "file", accept: ".zip", hidden: true });
+  const fileName = el("b", { textContent: "Choisir un zip" }), fileInfo = el("small", { textContent: "10 Mo maximum" });
+  const drop = button("", () => file.click(), "drop");
+  drop.append(el("span", { textContent: "ZIP" }), div("", fileName, fileInfo));
+  file.onchange = () => {
+    const f = file.files[0];
+    fileName.textContent = f ? f.name : "Choisir un zip";
+    fileInfo.textContent = f ? `${(f.size / 1024).toFixed(0)} Ko, prêt à installer` : "10 Mo maximum";
+    drop.classList.toggle("ready", Boolean(f));
+  };
   const install = sure("Installer", async () => {
     if (!file.files[0]) return info.textContent = "Choisis d'abord un zip.";
     info.textContent = "Envoi...";
@@ -374,7 +405,7 @@ adminPage = () => {
   const discord = div("panel", dState,
     div("three", button("Lancer", () => act("start"), "main"), sure("Redémarrer", () => act("restart")), sure("Stop", () => act("stop"), "danger")),
     card("Cogs", find, cogs), card("Console", dLogs),
-    card("Mise à jour par zip", file, div("two", install, back), info), card("Pannes", crashes));
+    card("Mise à jour par zip", drop, file, div("two", install, back), info), card("Pannes", crashes));
 
   // Telegram
   const tState = status(), tLogs = console_(), reports = div("list"), people = div("list"), count = el("small");
@@ -408,9 +439,7 @@ adminPage = () => {
       const text = s.logs[name] || "Console vide.";
       if (box.textContent !== text) { box.textContent = text; box.scrollTop = box.scrollHeight; }
     }
-    const list = (data.cogs || []).map(c => [c, c.replace("cogs.", "")]).filter(([c, n]) => c !== "cogs.panel_bridge" && n.toLowerCase().includes(search));
-    cogs.replaceChildren(...(list.length ? list.map(([c, n]) => div("row", el("code", { textContent: n }),
-      button("Recharger", async () => { if (await act("reload", c)) say(`Rechargement de ${n} demandé.`); }))) : [empty("Aucun cog.")]));
+    drawCogs();
     back.hidden = !data.rollback;
     crashes.replaceChildren(...(data.crashes?.length ? data.crashes.map(x => el("details", {}, el("summary", { textContent: `${x.date} · ${x.bot} · code ${x.code}` }), el("p", { className: "trace", textContent: x.log }))) : [empty("Aucune panne.")]));
     const rows = data.reports.filter(x => x.status === filter);

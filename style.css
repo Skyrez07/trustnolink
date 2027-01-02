@@ -89,3 +89,17 @@ header small{font-family:"JetBrains Mono",monospace}
 .panel .card,.panel .box{border-radius:20px}.panel button,.panel input{border-radius:12px}
 .dots{display:flex;justify-content:center;gap:6px;margin:2px 0}
 .dots i{width:6px;height:6px;border-radius:99px;background:var(--line);transition:width .3s,background .3s}.dots i.on{width:18px;background:var(--text)}
+
+/* Cogs par catégorie */
+.categories{display:flex;flex-direction:column;gap:6px}
+.category{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel .card button.group{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;border-radius:0;padding:13px 14px;font-weight:500}
+.group small{background:var(--line);border-radius:99px;padding:1px 9px}.group.open{border-bottom:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;animation:in .25s}
+.panel .card .tiles button{font:12px "JetBrains Mono",monospace;padding:11px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tiles button.spin{border-color:var(--ok);color:var(--ok)}
+/* Sélecteur de zip */
+.panel .card button.drop{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px;border:1px dashed var(--muted);border-radius:16px}
+.drop span{font:600 11px "JetBrains Mono",monospace;padding:12px 8px;border-radius:10px;background:var(--line)}
+.drop b{display:block;font-weight:500;overflow-wrap:anywhere}
+.panel .card button.drop.ready{border:1px solid var(--ok)}.ready span{background:var(--ok);color:var(--bg)}
