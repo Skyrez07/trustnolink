@@ -81,3 +81,11 @@ header small{font-family:"JetBrains Mono",monospace}
 .status b{display:flex;align-items:center;gap:10px;font-size:20px}.status b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--bad)}.status.up b::before{background:var(--ok)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .scroll{max-height:300px;overflow-y:auto}.row code{font:12px "JetBrains Mono",monospace}.row button{padding:5px 10px;font-size:12px}
+
+/* Carrousel admin */
+.adm{overflow-x:clip;touch-action:pan-y}
+.panel{transform-origin:50% 200px;will-change:transform;min-height:60vh}
+.seg.top{border-radius:99px;backdrop-filter:blur(10px)}.seg.top button{border-radius:99px;transition:background .25s,color .25s}
+.panel .card,.panel .box{border-radius:20px}.panel button,.panel input{border-radius:12px}
+.dots{display:flex;justify-content:center;gap:6px;margin:2px 0}
+.dots i{width:6px;height:6px;border-radius:99px;background:var(--line);transition:width .3s,background .3s}.dots i.on{width:18px;background:var(--text)}

@@ -436,3 +436,57 @@ adminPage = () => {
   show(); main.append(root); act("status");
   const timer = setInterval(() => root.isConnected ? act("status") : clearInterval(timer), 10000);
 };
+
+// Carrousel : on fait tourner les pages de l'admin avec le doigt
+const flatAdmin = adminPage;
+adminPage = () => {
+  flatAdmin();
+  const root = main.querySelector(".adm"), tabs = [...root.querySelector(".seg.top").children];
+  const panels = [...root.querySelectorAll(":scope > .panel")];
+  const dots = el("div", { className: "dots" }, ...tabs.map(() => el("i")));
+  root.querySelector(".seg.top").after(dots);
+  const current = () => tabs.findIndex(b => b.className === "on");
+  const mark = () => [...dots.children].forEach((d, i) => d.className = i === current() ? "on" : "");
+  const turn = (panel, side) => panel.animate(
+    [{ transform: `perspective(900px) translateX(${side * 60}%) rotateY(${side * 55}deg) scale(.85)`, opacity: 0 },
+     { transform: "none", opacity: 1 }],
+    { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+  let last = current(), forced = 0, from = null;
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => {
+    if (i !== last) turn(panels[i], forced || (i > last ? 1 : -1));
+    last = i; forced = 0; mark();
+  }));
+  const reset = panel => { panel.style.transform = panel.style.opacity = ""; };
+  root.addEventListener("touchstart", e => {
+    from = e.touches.length > 1 || e.target.closest("input, textarea, .term, .seg") ? null
+      : { x: e.touches[0].clientX, y: e.touches[0].clientY, drag: false };
+  }, { passive: true });
+  root.addEventListener("touchmove", e => {
+    if (!from) return;
+    const dx = e.touches[0].clientX - from.x, dy = e.touches[0].clientY - from.y;
+    if (!from.drag) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) return void (from = null);
+      if (Math.abs(dx) < 14) return;
+      from.drag = true;
+    }
+    from.dx = dx;
+    const panel = panels[current()], k = Math.max(-1, Math.min(1, dx / root.clientWidth));
+    panel.style.transform = `perspective(900px) translateX(${k * 70}%) rotateY(${k * 45}deg) scale(${1 - Math.abs(k) * .15})`;
+    panel.style.opacity = 1 - Math.abs(k) * .6;
+  }, { passive: true });
+  const release = () => {
+    if (!from?.drag) return void (from = null);
+    const dx = from.dx, now = current(), panel = panels[now];
+    from = null;
+    const before = panel.style.transform;
+    reset(panel);
+    if (Math.abs(dx) < 70) return void panel.animate([{ transform: before }, { transform: "none" }], { duration: 250, easing: "ease-out" });
+    const side = dx < 0 ? 1 : -1;
+    forced = side;
+    tabs[(now + side + tabs.length) % tabs.length].click();
+    tg?.HapticFeedback?.selectionChanged();
+  };
+  root.addEventListener("touchend", release);
+  root.addEventListener("touchcancel", release);
+  mark();
+};
