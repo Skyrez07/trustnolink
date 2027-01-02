@@ -70,3 +70,14 @@ header small{font-family:"JetBrains Mono",monospace}
 .report .bar button{padding:6px 10px;font-size:12px}
 .empty{padding:22px;text-align:center;color:var(--muted);background:var(--panel)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:6px 10px;font:12px "JetBrains Mono",monospace}.trace{white-space:pre-wrap;font:11px "JetBrains Mono",monospace}button[hidden]{display:none}
+
+/* Admin en trois parties */
+[hidden]{display:none!important}
+.seg.top{position:sticky;top:46px;z-index:2}.seg.top button{padding:9px;font-size:13px}.seg.top button.on{background:var(--text);color:var(--bg)}
+.panel{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.panel .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.panel h3{margin:0;font-size:13px;font-weight:600}
+.panel .card input,.panel .card textarea,.panel .card button:not(.main){background:var(--bg)}.panel .card .seg{margin:0}.panel .card .seg button.on{background:var(--line)}
+.status b{display:flex;align-items:center;gap:10px;font-size:20px}.status b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--bad)}.status.up b::before{background:var(--ok)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.scroll{max-height:300px;overflow-y:auto}.row code{font:12px "JetBrains Mono",monospace}.row button{padding:5px 10px;font-size:12px}

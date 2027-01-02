@@ -326,124 +326,113 @@ boot.onclick = () => { clearInterval(typing); boot.classList.add("done"); };
 // Curseur clignotant après la phrase
 document.querySelector("header small").append(el("i", { className: "cursor" }));
 
-// Panel admin
+// Panel admin : trois parties séparées
+let adminTab = "discord";
 adminPage = () => {
-  const root = el("div", { className: "adm" }), note = el("pre"), bots = el("div", { className: "cards" });
-  const gauges = el("div", { className: "box" }), logs = el("pre", { className: "term" }), list = el("div", { className: "list" });
-  let data, shown = "discord", filter = "attente";
-  const names = { attente: "En attente", valide: "Bloqués", refuse: "Refusés" };
-  const paint = () => {
-    const s = data.server;
-    bots.replaceChildren(...["discord", "telegram"].map(n => {
-      const b = s.bots[n], m = Math.floor((Date.now() / 1000 - (b?.since || 0)) / 60);
-      return el("div", { className: "box bot " + (b?.up ? "up" : "down") },
-        el("b", { textContent: n === "discord" ? "Discord" : "Telegram" }),
-        el("span", { textContent: b?.up ? "En ligne" : "Arrêté" }),
-        el("small", { textContent: b?.up ? `${Math.floor(m / 60)} h ${m % 60} min · ${b.restarts} relance(s)` : "hors service" }));
-    }));
-    gauges.replaceChildren(...[["Mémoire", s.memory, 256, "Mo"], ["Disque", s.disk, 512, "Mo"], ["Renew (estimation)", s.renew, 4, "j"]].map(([label, value, max, unit]) => {
-      const ratio = value == null ? 0 : Math.max(0, Math.min(1, value / max));
-      const low = unit === "j" ? ratio < 0.25 : ratio > 0.85;
-      const bar = el("i"); bar.style.width = ratio * 100 + "%";
-      return el("div", { className: "gauge" + (low ? " warn" : "") },
-        el("div", {}, el("span", { textContent: label }), el("span", { textContent: value == null ? "?" : `${value} / ${max} ${unit}` })),
-        el("div", { className: "track" }, bar));
-    }));
-    logs.textContent = s.logs[shown] || "Console vide.";
-    logs.scrollTop = logs.scrollHeight;
-    const rows = data.reports.filter(x => x.status === filter);
-    list.replaceChildren(...(rows.length ? rows.map(x => {
-      const remove = button("Supprimer", () => remove.textContent === "Sûr ?" ? act("delete", x.id) : remove.textContent = "Sûr ?", "danger");
-      const actions = el("div", { className: "bar" });
-      if (x.status !== "valide") actions.append(button("Bloquer", () => act("valide", x.id)));
-      if (x.status !== "refuse") actions.append(button("Refuser", () => act("refuse", x.id)));
-      actions.append(remove);
-      return el("div", { className: "report" }, el("code", { textContent: x.link.replaceAll(".", "[.]") }), el("small", { textContent: "par " + x.name }), actions);
-    }) : [el("div", { className: "empty", textContent: "Rien ici." })]));
-  };
+  let data, filter = "attente", search = "";
+  const div = (className, ...kids) => el("div", { className }, ...kids);
+  const card = (name, ...kids) => div("card", el("h3", { textContent: name }), ...kids);
+  const note = el("pre"), empty = t => div("empty", document.createTextNode(t));
+  const say = (text, bad) => { note.textContent = text; note.className = bad ? "bad" : "ok"; if (text) note.scrollIntoView({ block: "nearest" }); };
   const act = async (action, id) => {
-    try { data = await admin(action, id); note.textContent = ""; paint(); }
-    catch (e) { note.className = "bad"; note.textContent = e.message || "Serveur injoignable."; }
+    try { data = await admin(action, id); paint(); return data; }
+    catch (e) { say(e.message || "Serveur injoignable.", true); }
   };
-  const order = (action, label, className = "") => {
-    let timer;
-    const b = button(label, async () => {
-      if (action !== "start" && b.textContent === label) { timer = setTimeout(() => b.textContent = label, 3000); return b.textContent = "Confirmer"; }
-      clearTimeout(timer); b.textContent = label; await act(action); setTimeout(() => act("status"), 5000);
+  const sure = (label, fn, className = "") => {
+    let t;
+    const b = button(label, () => {
+      if (b.textContent === label) { b.textContent = "Confirmer"; t = setTimeout(() => b.textContent = label, 3000); return; }
+      clearTimeout(t); b.textContent = label; fn();
     }, className);
     return b;
   };
-  const segment = (values, current, set) => {
-    const box = el("div", { className: "seg" });
-    box.append(...values.map(([v, label]) => {
-      const b = button(label, () => { set(v); [...box.children].forEach(x => x.className = x === b ? "on" : ""); if (data) paint(); }, v === current ? "on" : "");
-      return b;
-    }));
+  const segment = (values, current, set, className = "seg") => {
+    const box = div(className);
+    box.append(...values.map(([v, label]) => button(label, e => {
+      set(v); [...box.children].forEach(x => x.className = x === e.currentTarget ? "on" : ""); if (data) paint();
+    }, v === current ? "on" : "")));
     return box;
   };
-  root.append(note, bots,
-    title("Contrôle du bot Discord"), el("div", { className: "three" }, order("start", "Lancer", "main"), order("restart", "Redémarrer"), order("stop", "Stop", "danger")),
-    title("Ressources"), gauges,
-    title("Console"), segment([["discord", "Discord"], ["telegram", "Telegram"]], shown, v => shown = v), logs,
-    title("Maintenance"), el("div", { className: "three" }, button("Sauvegarder", () => act("backup")), button("J'ai renew", () => act("renew")), button("Actualiser", () => act("status"))),
-    title("Bloquer un lien"), tool("https://lien-piege", "Bloquer", v => act("add", v)),
-    title("Signalements"), segment(Object.entries(names), filter, v => filter = v), list);
-  main.append(root);
-  act("status");
-  const timer = setInterval(() => root.isConnected ? act("status") : clearInterval(timer), 10000);
-};
+  const status = () => div("box status");
+  const console_ = () => el("pre", { className: "term" });
 
-// Admin : cogs, mise à jour, pannes, annonce, utilisateurs bloqués
-let extras = () => {};
-const plainAdmin = admin;
-admin = async (action, id) => { const d = await plainAdmin(action, id); extras(d); return d; };
-const plainAdminPage = adminPage;
-adminPage = () => {
-  plainAdminPage();
-  const root = main.querySelector(".adm");
-  const cogs = el("div", { className: "chips" }), crashes = el("div", { className: "list" }), people = el("div", { className: "list" });
-  const info = el("pre"), file = el("input", { type: "file", accept: ".zip" });
-  const say = (text, bad) => { info.textContent = text; info.className = bad ? "bad" : "ok"; };
-  const run = (action, id) => admin(action, id).catch(e => say(e.message || "Serveur injoignable.", true));
-  const confirmed = (label, fn, className = "") => {
-    const b = button(label, () => {
-      if (b.textContent === label) { b.textContent = "Confirmer"; return setTimeout(() => b.textContent = label, 3000); }
-      b.textContent = label; fn();
-    }, className);
-    return b;
-  };
-  const send = confirmed("Installer et redémarrer", async () => {
-    const zip = file.files[0];
-    if (!zip) return say("Choisis un zip.", true);
-    say("Envoi...");
+  // Discord
+  const dState = status(), dLogs = console_(), cogs = div("list scroll"), crashes = div("list"), info = el("small");
+  const find = el("input", { placeholder: "Chercher un cog" });
+  find.oninput = () => { search = find.value.toLowerCase(); if (data) paint(); };
+  const file = el("input", { type: "file", accept: ".zip" });
+  const install = sure("Installer", async () => {
+    if (!file.files[0]) return info.textContent = "Choisis d'abord un zip.";
+    info.textContent = "Envoi...";
     try {
-      const r = await fetch(RANK_URL + "/upload", { method: "POST", body: new Blob([tg.initData + "\n", zip], { type: "text/plain" }) });
+      const r = await fetch(RANK_URL + "/upload", { method: "POST", body: new Blob([tg.initData + "\n", file.files[0]], { type: "text/plain" }) });
       const d = await r.json();
-      say(r.ok ? `${d.count} fichier(s) installés. Surveille la console.` : d.error, !r.ok);
-    } catch (_) { say("Envoi impossible.", true); }
+      info.textContent = r.ok ? `${d.count} fichier(s) installés, redémarrage.` : d.error;
+    } catch (_) { info.textContent = "Envoi impossible."; }
   }, "main");
-  const back = confirmed("Revenir en arrière", () => run("rollback"), "danger");
+  const back = sure("Version précédente", () => act("rollback"), "danger");
+  const discord = div("panel", dState,
+    div("three", button("Lancer", () => act("start"), "main"), sure("Redémarrer", () => act("restart")), sure("Stop", () => act("stop"), "danger")),
+    card("Cogs", find, cogs), card("Console", dLogs),
+    card("Mise à jour par zip", file, div("two", install, back), info), card("Pannes", crashes));
+
+  // Telegram
+  const tState = status(), tLogs = console_(), reports = div("list"), people = div("list"), count = el("small");
   const message = el("textarea", { rows: 3, maxLength: 1000, placeholder: "Message à tous les utilisateurs" });
-  const count = el("small");
-  const announce = confirmed("Envoyer l'annonce", async () => {
+  const announce = sure("Envoyer l'annonce", async () => {
     if (!message.value.trim()) return;
-    const d = await run("announce", message.value);
+    const d = await act("announce", message.value);
     if (d) { count.textContent = `Envoi à ${d.sent} personne(s).`; message.value = ""; }
-  });
-  const empty = t => el("div", { className: "empty", textContent: t });
-  extras = d => {
-    cogs.replaceChildren(...(d.cogs?.length ? d.cogs.filter(c => c !== "cogs.panel_bridge").map(c =>
-      button(c.replace("cogs.", ""), () => { run("reload", c); say(`Rechargement demandé : ${c}. Voir la console.`); })) : [el("small", { textContent: "Installe panel_bridge.py pour voir les cogs." })]));
-    crashes.replaceChildren(...(d.crashes?.length ? d.crashes.map(x => el("details", {}, el("summary", { textContent: `${x.date} · ${x.bot} · code ${x.code}` }), el("p", { className: "trace", textContent: x.log }))) : [empty("Aucune panne enregistrée.")]));
-    const blocked = new Set((d.blocked || []).map(x => x.id));
-    const rows = [...(d.blocked || []), ...(d.authors || []).filter(x => !blocked.has(x.id))];
-    people.replaceChildren(...(rows.length ? rows.map(x => el("div", { className: "row" }, el("span", { textContent: x.name }),
-      blocked.has(x.id) ? button("Débloquer", () => run("unblock", x.id)) : confirmed("Bloquer", () => run("block", x.id), "danger"))) : [empty("Personne pour le moment.")]));
-    back.hidden = !d.rollback;
+  }, "main");
+  const telegram = div("panel", tState,
+    card("Signalements", segment([["attente", "En attente"], ["valide", "Bloqués"], ["refuse", "Refusés"]], filter, v => filter = v), reports),
+    card("Bloquer un lien", tool("https://lien-piege", "Bloquer", v => act("add", v))),
+    card("Annonce", message, announce, count), card("Utilisateurs", people), card("Console", tLogs));
+
+  // Serveur
+  const gauges = div("box");
+  const server = div("panel", gauges, card("Maintenance",
+    div("two", button("Sauvegarder", async () => { if (await act("backup")) say("Sauvegarde demandée."); }), button("J'ai renew", () => act("renew")))));
+
+  const panels = { discord, telegram, serveur: server };
+  const show = () => Object.entries(panels).forEach(([k, v]) => v.hidden = k !== adminTab);
+  const paint = () => {
+    const s = data.server;
+    for (const [box, name] of [[dState, "discord"], [tState, "telegram"]]) {
+      const b = s.bots[name], m = Math.floor((Date.now() / 1000 - (b?.since || 0)) / 60);
+      box.className = "box status " + (b?.up ? "up" : "down");
+      box.replaceChildren(el("b", { textContent: b?.up ? "En ligne" : "Arrêté" }),
+        el("small", { textContent: b?.up ? `depuis ${Math.floor(m / 60)} h ${m % 60} min · ${b.restarts} relance(s)` : "hors service" }));
+    }
+    for (const [box, name] of [[dLogs, "discord"], [tLogs, "telegram"]]) {
+      const text = s.logs[name] || "Console vide.";
+      if (box.textContent !== text) { box.textContent = text; box.scrollTop = box.scrollHeight; }
+    }
+    const list = (data.cogs || []).map(c => [c, c.replace("cogs.", "")]).filter(([c, n]) => c !== "cogs.panel_bridge" && n.toLowerCase().includes(search));
+    cogs.replaceChildren(...(list.length ? list.map(([c, n]) => div("row", el("code", { textContent: n }),
+      button("Recharger", async () => { if (await act("reload", c)) say(`Rechargement de ${n} demandé.`); }))) : [empty("Aucun cog.")]));
+    back.hidden = !data.rollback;
+    crashes.replaceChildren(...(data.crashes?.length ? data.crashes.map(x => el("details", {}, el("summary", { textContent: `${x.date} · ${x.bot} · code ${x.code}` }), el("p", { className: "trace", textContent: x.log }))) : [empty("Aucune panne.")]));
+    const rows = data.reports.filter(x => x.status === filter);
+    reports.replaceChildren(...(rows.length ? rows.map(x => {
+      const actions = div("bar");
+      if (x.status !== "valide") actions.append(button("Bloquer", () => act("valide", x.id)));
+      if (x.status !== "refuse") actions.append(button("Refuser", () => act("refuse", x.id)));
+      actions.append(sure("Supprimer", () => act("delete", x.id), "danger"));
+      return div("report", el("code", { textContent: x.link.replaceAll(".", "[.]") }), el("small", { textContent: "par " + x.name }), actions);
+    }) : [empty("Rien ici.")]));
+    const blocked = new Set((data.blocked || []).map(x => x.id));
+    const users = [...(data.blocked || []), ...(data.authors || []).filter(x => !blocked.has(x.id))];
+    people.replaceChildren(...(users.length ? users.map(x => div("row", el("span", { textContent: x.name }),
+      blocked.has(x.id) ? button("Débloquer", () => act("unblock", x.id)) : sure("Bloquer", () => act("block", x.id), "danger"))) : [empty("Personne.")]));
+    gauges.replaceChildren(...[["Mémoire", s.memory, 256, "Mo"], ["Disque", s.disk, 512, "Mo"], ["Renew (estimation)", s.renew, 4, "j"]].map(([label, value, max, unit]) => {
+      const ratio = value == null ? 0 : Math.max(0, Math.min(1, value / max));
+      const bar = el("i"); bar.style.width = ratio * 100 + "%";
+      return div("gauge" + ((unit === "j" ? ratio < 0.25 : ratio > 0.85) ? " warn" : ""),
+        div("", el("span", { textContent: label }), el("span", { textContent: value == null ? "?" : `${value} / ${max} ${unit}` })), div("track", bar));
+    }));
   };
-  root.append(title("Cogs, touche pour recharger"), cogs,
-    title("Mettre à jour le bot Discord (zip)"), file, el("div", { className: "bar" }, send, back), info,
-    title("Historique des pannes"), crashes,
-    title("Annonce"), message, el("div", { className: "bar" }, announce), count,
-    title("Auteurs de signalements"), people);
+  const root = div("adm", segment([["discord", "Discord"], ["telegram", "Telegram"], ["serveur", "Serveur"]], adminTab, v => { adminTab = v; note.textContent = ""; note.className = ""; show(); }, "seg top"), note, discord, telegram, server);
+  show(); main.append(root); act("status");
+  const timer = setInterval(() => root.isConnected ? act("status") : clearInterval(timer), 10000);
 };
